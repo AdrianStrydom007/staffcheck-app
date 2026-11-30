@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17191c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="StaffCheck">
+<meta name="description" content="StaffCheck — work accountability, simplified.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<title>StaffCheck — Work accountability</title>
+<style>body{margin:0;background:#17191c;color:#fff;font:16px system-ui;min-height:100vh;display:grid;place-items:center}.load{text-align:center}.mark{margin:auto auto 16px;width:54px;height:54px;border-radius:15px;background:#b5e66a;color:#17191c;display:grid;place-items:center;font-size:30px;font-weight:900}.muted{color:#c4cbc1;font-size:13px}</style>
+</head>
+<body><div class="load"><div class="mark">S</div><strong>StaffCheck</strong><p class="muted" id="status">Loading your workspace…</p></div>
+<script>
+(async()=>{try{const r=await fetch('./app.html.gz');if(!r.ok)throw new Error('App file unavailable ('+r.status+')');const ds=new DecompressionStream('gzip');const stream=new Blob([await r.arrayBuffer()]).stream().pipeThrough(ds);const html=await new Response(stream).text();document.open();document.write(html);document.close();}catch(e){document.getElementById('status').textContent='Could not load StaffCheck. Please check your internet connection and refresh.';console.error(e);}})();
+</script></body></html>

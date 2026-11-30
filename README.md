@@ -2,12 +2,9 @@
 
 **Work accountability, simplified.**
 
-This repository currently contains the StaffCheck interactive front-end prototype and an initial database design.
+This repository has been created as the private home for the StaffCheck project. The source prototype and database blueprint still need to be added.
 
-## Run locally
-Open `index.html` in a modern browser. The prototype has no build step or external runtime dependencies.
-
-## Prototype features
+## Intended prototype scope
 - Manager and employee demo modes
 - Dashboard and team overview
 - Employee directory
@@ -18,10 +15,10 @@ Open `index.html` in a modern browser. The prototype has no build step or extern
 - CSV report export
 - Responsive desktop and mobile layout
 
-## Important: prototype only
-The current interface stores demo data in the browser's local storage. It does **not** yet provide shared cloud data, real authentication, invitation delivery, secure evidence uploads, production permissions, audit trails, notifications or payment processing. Different devices do not share data.
+## Important: not ready for a live pilot
+The existing prototype is a browser-local demo. It does not provide shared cloud data, real authentication, invitation delivery, secure evidence uploads, production permissions, audit trails, notifications or payment processing. Different devices do not share data.
 
-Do not use real employee, customer or confidential business information in this prototype. It is not ready for a live business pilot.
+Do not use real employee, customer or confidential business information in the prototype.
 
 ## Planned production architecture
 - Next.js + TypeScript front end
@@ -32,7 +29,4 @@ Do not use real employee, customer or confidential business information in this 
 - Auditing, backups and operational monitoring
 - POPIA-aligned privacy notices, retention and access controls
 
-See [DATABASE_SCHEMA.sql](./DATABASE_SCHEMA.sql) for an initial schema blueprint. It is a starting point only; the security TODOs must be completed and tested before production use.
-
-## Local preview
-You can preview the interface by opening `index.html`. For public sharing, deploy only a reviewed build and avoid exposing any credentials or real data.
+A database schema draft will be added after source upload. It must be reviewed, completed with RLS policies and tested for cross-tenant access before production use.

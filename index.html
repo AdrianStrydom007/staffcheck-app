@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <title>StaffCheck — Work accountability</title>
 <style>body{margin:0;background:#17191c;color:#fff;font:16px system-ui;min-height:100vh;display:grid;place-items:center}.load{text-align:center}.mark{margin:auto auto 16px;width:54px;height:54px;border-radius:15px;background:#b5e66a;color:#17191c;display:grid;place-items:center;font-size:30px;font-weight:900}.muted{color:#c4cbc1;font-size:13px}</style>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Offline support unavailable:',err)));}</script>
 </head>
 <body><div class="load"><div class="mark">S</div><strong>StaffCheck</strong><p class="muted" id="status">Loading your workspace…</p></div>
 <script>

@@ -2,31 +2,25 @@
 
 **Work accountability, simplified.**
 
-This repository has been created as the private home for the StaffCheck project. The source prototype and database blueprint still need to be added.
+StaffCheck is currently an installable, mobile-friendly **prototype**. It includes manager and employee demo modes, task management, reusable checklists, attendance demo, issue reporting and CSV export.
 
-## Intended prototype scope
-- Manager and employee demo modes
-- Dashboard and team overview
-- Employee directory
-- Task creation, assignment and status tracking
-- Reusable checklist templates
-- Task completion and issue reporting
-- Demo attendance clock-in / clock-out
-- CSV report export
-- Responsive desktop and mobile layout
+## Preview and install
 
-## Important: not ready for a live pilot
-The existing prototype is a browser-local demo. It does not provide shared cloud data, real authentication, invitation delivery, secure evidence uploads, production permissions, audit trails, notifications or payment processing. Different devices do not share data.
+The app is packaged as a compressed HTML asset (app.html.gz) and loaded by the top-level index.html. Cloudflare Pages can host this repository as a static site.
 
-Do not use real employee, customer or confidential business information in the prototype.
+See [DEPLOY_CLOUDFLARE.md](./DEPLOY_CLOUDFLARE.md) for the deployment steps. After deployment, open the HTTPS address in Safari on iPhone, tap Share, then **Add to Home Screen**.
 
-## Planned production architecture
-- Next.js + TypeScript front end
-- Supabase Auth and PostgreSQL
-- Tenant-isolated Row Level Security (RLS)
-- Private object storage for evidence
-- Server-side invitation and task workflows
-- Auditing, backups and operational monitoring
-- POPIA-aligned privacy notices, retention and access controls
+## Prototype limitations — read before using
 
-A database schema draft will be added after source upload. It must be reviewed, completed with RLS policies and tested for cross-tenant access before production use.
+This is **not a production SaaS app**. Demo data is saved in the browser's local storage. It does not yet provide:
+- Shared cloud data between devices or employees
+- Real user authentication, business invitations or secure multi-tenant access
+- Secure photo evidence uploads
+- Production attendance controls, audit trails or notifications
+- POPIA-ready retention, access and deletion workflows
+
+Do not enter real employee, customer, payroll or confidential business information. Manager/employee switching is for demonstration only and is not access control.
+
+## Next production milestone
+
+Implement Supabase Auth and PostgreSQL, tenant-isolated Row Level Security, private evidence storage, server-side workflows, audit logging, backups and tested permissions. Complete a POPIA review before any real workplace pilot.

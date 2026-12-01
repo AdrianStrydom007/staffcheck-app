@@ -298,17 +298,14 @@ function exportProductionCSV(){
  downloadCSV('staffcheck-production-schedule.csv',['Order reference','Customer','Product','Quantity','Unit','Production hours','Line','Material ready','Scheduled start','Projected finish','Required delivery','Priority','Status','Schedule result'],sched.result.map(x=>[x.order.orderRef,x.order.customer,x.order.product,x.order.quantity,x.order.unit,x.order.plannedHours,x.line?.name||'Unallocated',x.plan?.readyDate||'',x.plan?.start||'',x.plan?.finish||'',x.order.dueDate,x.order.priority,x.order.status,productionStatus(x.order,x.line,x.plan)]));
 }
 
-/* Management-only page integration. Employee pages remain unchanged. */
-const originalRender=render;
-render=function(){
- if(!current||employeeMode)return originalRender();
- ensureData();
- if(page==='maintenance'||page==='production'){
-  syncAccessModeControls();nav();
-  $('main').innerHTML=page==='maintenance'?maintenancePage():productionPage();
-  return;
- }
- return originalRender();
+/* Register page renderers with the existing application. */
+window.staffCheckMaintenancePage=()=>{
+ try{return maintenancePage();}
+ catch(error){console.error('StaffCheck maintenance page failed:',error);return '<section class="card"><h3>Maintenance planning could not load</h3><p class="muted">'+esc(error?.message||'Unexpected error')+'</p><p>Please refresh StaffCheck. If the issue continues, send this message to support.</p></section>';}
+};
+window.staffCheckProductionPage=()=>{
+ try{return productionPage();}
+ catch(error){console.error('StaffCheck production page failed:',error);return '<section class="card"><h3>Production planning could not load</h3><p class="muted">'+esc(error?.message||'Unexpected error')+'</p><p>Please refresh StaffCheck. If the issue continues, send this message to support.</p></section>';}
 };
 window.openMaintenancePlanForm=openMaintenancePlanForm;
 window.pauseMaintenancePlan=pauseMaintenancePlan;

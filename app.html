@@ -68,6 +68,9 @@ html,body{min-height:100%;overflow-x:hidden}body{overflow-y:auto;-webkit-overflo
  body.stock-label-print #stockLabelModal .asset-label-sub{font-size:8pt!important}
 }
 
+/* Operations planning modules */
+.ops-months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.ops-month{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.ops-month-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.ops-month-head b{font-size:13px}.ops-event{padding:8px 0;border-top:1px solid var(--line);display:grid;gap:3px}.ops-event b{font-size:12px}.ops-event small{font-size:10px;color:var(--muted)}.ops-line-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.ops-line-card{border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}.ops-line-card small{font-size:11px;color:var(--muted)}
+@media(max-width:850px){.ops-months,.ops-line-grid{grid-template-columns:1fr}}
 </style><script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
@@ -112,10 +115,14 @@ function cleanWorkspace(source){
  copy.stockItems=Array.isArray(copy.stockItems)?copy.stockItems:[];
  copy.stockMovements=Array.isArray(copy.stockMovements)?copy.stockMovements:[];
  copy.stocktakes=Array.isArray(copy.stocktakes)?copy.stocktakes:[];
+ copy.maintenancePlans=Array.isArray(copy.maintenancePlans)?copy.maintenancePlans:[];
+ copy.maintenanceLogs=Array.isArray(copy.maintenanceLogs)?copy.maintenanceLogs:[];
+ copy.productionLines=Array.isArray(copy.productionLines)?copy.productionLines:[];
+ copy.productionOrders=Array.isArray(copy.productionOrders)?copy.productionOrders:[];
  return copy;
 }
 function hasWorkspaceRecords(w){
- return ['employees','departments','tasks','projects','checklists','attendance','issues','assets','employeeSubmissions','stockItems','stockMovements','stocktakes'].some(k=>Array.isArray(w[k])&&w[k].length>0);
+ return ['employees','departments','tasks','projects','checklists','attendance','issues','assets','employeeSubmissions','stockItems','stockMovements','stocktakes','maintenancePlans','maintenanceLogs','productionLines','productionOrders'].some(k=>Array.isArray(w[k])&&w[k].length>0);
 }
 function saveLocalRecoveryCopy(){
  if(!current||!cloudBusinessId)return;
@@ -365,7 +372,7 @@ function save(){
 function deleteWorkspace(){
  toast('Workspace deletion is disabled here to protect your cloud data. Contact the administrator to manage account deletion.');
 }
-const pages=[['dashboard','▦','Overview'],['employees','♙','Employees'],['departments','▤','Departments'],['tasks','☷','Tasks'],['assets','▧','Assets'],['stock','▣','Stock management'],['stocktakes','▤','Stocktaking'],['issues','⚑','Issues'],['approvals','✓','Approvals'],['projects','▣','Projects'],['checklists','☑','Checklists'],['attendance','◷','Attendance'],['utilisation','◴','Utilisation'],['performance','◉','Performance'],['analytics','▥','Analytics'],['reports','▥','Reports'],['settings','⚙','Business settings']];
+const pages=[['dashboard','▦','Overview'],['employees','♙','Employees'],['departments','▤','Departments'],['tasks','☷','Tasks'],['assets','▧','Assets'],['stock','▣','Stock management'],['stocktakes','▤','Stocktaking'],['maintenance','⚙','Maintenance planning'],['production','▥','Production planning'],['issues','⚑','Issues'],['approvals','✓','Approvals'],['projects','▣','Projects'],['checklists','☑','Checklists'],['attendance','◷','Attendance'],['utilisation','◴','Utilisation'],['performance','◉','Performance'],['analytics','▥','Analytics'],['reports','▥','Reports'],['settings','⚙','Business settings']];
 const employeePages=[['mytasks','☷','My tasks'],['scanassets','▦','Scan asset'],['mysubmissions','◷','My submissions']];
 function syncAccessModeControls(){const emp=$('employeeAccessBtn'),mgr=$('managerAccessBtn'),out=$('signOutBtn');if(emp)emp.classList.toggle('hidden',employeeMode);if(mgr)mgr.classList.toggle('hidden',!employeeMode);if(out)out.classList.toggle('hidden',employeeMode);if($('sideOwner'))$('sideOwner').textContent=employeeMode?'Employee profile':'Workspace administrator';const n=employeeMode?(current.employees.find(e=>e.id===activeEmployeeId)?.name||'Employee'):current.name;if($('userLabel'))$('userLabel').textContent=n;if($('userInitials'))$('userInitials').textContent=initials(n);}
 function nav(){const visible=employeeMode?employeePages:pages;const html=visible.map(([id,ic,label])=>'<button class="navbtn '+(page===id?'active':'')+'" onclick="go(\''+id+'\')"><span>'+ic+'</span>'+label+'</button>').join('');$('sideNav').innerHTML=html;$('mobileNav').innerHTML=visible.map(([id,ic,label])=>'<button class="'+(page===id?'active':'')+'" onclick="go(\''+id+'\')"><b>'+ic+'</b>'+label+'</button>').join('');}
@@ -760,4 +767,4 @@ function closeModal(){if(activeAssetScanner)stopAssetScanner();$('modalRoot').in
 function deleteWorkspace(){if(!confirm('Permanently delete this workspace and all its data from this browser?'))return;accounts=accounts.filter(a=>a.id!==current.id);persist();logout();showRegister();toast('Workspace deleted.')}
 function toast(s){$('toastRoot').innerHTML=`<div class="toast">${safe(s)}</div>`;setTimeout(()=>$('toastRoot').innerHTML='',2600)}
 load();if(accounts.length||storageProblem)showLogin();else showRegister();if(storageProblem)showAuthNotice(storageProblem);initCloud();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script></body></html>
+</script><script src="./operations.js"></script></body></html>

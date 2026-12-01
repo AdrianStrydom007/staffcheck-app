@@ -344,6 +344,118 @@ const employeePages=[['mytasks','☷','My tasks'],['scanassets','▦','Scan asse
 function syncAccessModeControls(){const emp=$('employeeAccessBtn'),mgr=$('managerAccessBtn'),out=$('signOutBtn');if(emp)emp.classList.toggle('hidden',employeeMode);if(mgr)mgr.classList.toggle('hidden',!employeeMode);if(out)out.classList.toggle('hidden',employeeMode);if($('sideOwner'))$('sideOwner').textContent=employeeMode?'Employee profile':'Workspace administrator';const n=employeeMode?(current.employees.find(e=>e.id===activeEmployeeId)?.name||'Employee'):current.name;if($('userLabel'))$('userLabel').textContent=n;if($('userInitials'))$('userInitials').textContent=initials(n);}
 function nav(){const visible=employeeMode?employeePages:pages;const html=visible.map(([id,ic,label])=>'<button class="navbtn '+(page===id?'active':'')+'" onclick="go(\''+id+'\')"><span>'+ic+'</span>'+label+'</button>').join('');$('sideNav').innerHTML=html;$('mobileNav').innerHTML=visible.map(([id,ic,label])=>'<button class="'+(page===id?'active':'')+'" onclick="go(\''+id+'\')"><b>'+ic+'</b>'+label+'</button>').join('');}
 function go(p){if(employeeMode&&!employeePages.some(x=>x[0]===p)){toast('This function is available to management only.');return;}if(!employeeMode&&employeePages.some(x=>x[0]===p)){toast('Switch to an employee profile to access this page.');return;}page=p;render();}function head(title,desc,button=''){return `<div class="pagehead"><div><h1>${title}</h1><p>${desc}</p></div>${button}</div>`}function empty(title,desc,button=''){return `<div class="empty"><b>${title}</b>${desc}${button?`<div style="margin-top:14px">${button}</div>`:''}</div>`}function stat(label,note,value){return `<div class="stat"><small>${label}</small><strong>${value}</strong><small>${note}</small></div>`}function actionButtons(type,id){return `<div class="actions"><button class="btn small" onclick="editRecord('${type}','${id}')">Edit</button><button class="btn small danger" onclick="deleteRecord('${type}','${id}')">Delete</button></div>`}
+
+function generateEmployeeAccessCode(){
+ const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let out='EMP-';
+ for(let i=0;i<6;i++)out+=chars[Math.floor(Math.random()*chars.length)];
+ return out;
+}
+function bytesToHex(bytes){return Array.from(bytes).map(b=>b.toString(16).padStart(2,'0')).join('');}
+function hexToBytes(hex){return new Uint8Array((hex.match(/.{1,2}/g)||[]).map(v=>parseInt(v,16)));}
+async function hashEmployeePin(pin,saltHex){
+ if(!window.crypto?.subtle)throw new Error('Secure PIN hashing is unavailable. Please use StaffCheck over HTTPS.');
+ const salt=saltHex?hexToBytes(saltHex):crypto.getRandomValues(new Uint8Array(16));
+ const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:salt,iterations:180000,hash:'SHA-256'},key,256);
+ return {salt:bytesToHex(salt),hash:bytesToHex(new Uint8Array(bits))};
+}
+async function verifyEmployeePin(employee,pin){
+ const h=await hashEmployeePin(pin,employee.portalPinSalt);return h.hash===employee.portalPinHash;
+}
+function openEmployeeLogin(){
+ if(employeeMode)return;
+ $('modalRoot').innerHTML='<div class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modalhead"><h2>Employee access</h2><button class="btn small" onclick="closeModal()">✕</button></div><p class="muted">Use the employee login code and PIN supplied by your manager.</p><form id="employeeLoginForm"><div class="form-group"><label>EMPLOYEE LOGIN CODE</label><input class="field" id="employeeLoginCode" autocomplete="username" autocapitalize="characters" placeholder="EMP-XXXXXX" required></div><div class="form-group"><label>PIN</label><input class="field" id="employeeLoginPin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" minlength="4" maxlength="8" autocomplete="current-password" required></div><button class="btn primary">Enter employee portal</button></form></div></div>';
+ $('employeeLoginForm').onsubmit=async e=>{
+  e.preventDefault();const code=$('employeeLoginCode').value.trim().toUpperCase(),pin=$('employeeLoginPin').value;
+  const employee=current.employees.find(x=>String(x.accessCode||'').toUpperCase()===code&&x.status!=='Inactive'&&x.portalPinHash&&x.portalPinSalt);
+  if(!employee)return toast('No active employee profile with portal access matches that code.');
+  const button=$('employeeLoginForm').querySelector('button');button.disabled=true;button.textContent='Checking PIN…';
+  try{
+   if(!await verifyEmployeePin(employee,pin))throw new Error('The employee code or PIN is incorrect.');
+   employeeMode=true;activeEmployeeId=employee.id;page='mytasks';
+   if(employeeModeStorageKey())localStorage.setItem(employeeModeStorageKey(),employee.id);
+   closeModal();syncAccessModeControls();render();toast('Welcome, '+employee.name+'.');
+  }catch(error){toast(error.message||'Employee sign-in failed.');}
+  finally{if($('employeeLoginForm')){button.disabled=false;button.textContent='Enter employee portal';}}
+ };
+}
+function openManagerAccess(){
+ if(!employeeMode||!cloudUser)return;
+ $('modalRoot').innerHTML='<div class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modalhead"><h2>Manager access</h2><button class="btn small" onclick="closeModal()">✕</button></div><p class="muted">Enter the manager account password to unlock management functions.</p><form id="managerAccessForm"><div class="form-group"><label>MANAGER EMAIL</label><input class="field" value="'+safe(cloudUser.email||'')+'" disabled></div><div class="form-group"><label>MANAGER PASSWORD</label><input class="field" id="managerAccessPassword" type="password" autocomplete="current-password" required></div><button class="btn primary">Unlock management workspace</button></form></div></div>';
+ $('managerAccessForm').onsubmit=async e=>{
+  e.preventDefault();const button=$('managerAccessForm').querySelector('button');button.disabled=true;button.textContent='Verifying…';
+  try{
+   const {error}=await sb.auth.signInWithPassword({email:cloudUser.email,password:$('managerAccessPassword').value});if(error)throw error;
+   employeeMode=false;activeEmployeeId=null;if(employeeModeStorageKey())localStorage.removeItem(employeeModeStorageKey());
+   page='dashboard';closeModal();syncAccessModeControls();render();toast('Management workspace unlocked.');
+  }catch(error){toast(error.message||'Manager verification failed.');}
+  finally{if($('managerAccessForm')){button.disabled=false;button.textContent='Unlock management workspace';}}
+ };
+}
+function employeePortalPage(){
+ const employee=current.employees.find(e=>e.id===activeEmployeeId);
+ if(!employee||employee.status==='Inactive'){employeeMode=false;activeEmployeeId=null;if(employeeModeStorageKey())localStorage.removeItem(employeeModeStorageKey());return head('Employee profile unavailable','Please contact your manager.');}
+ if(page==='mytasks'){
+  const tasks=current.tasks.filter(t=>t.employee===employee.id);
+  const rows=tasks.map(t=>{
+   const pending=current.employeeSubmissions.find(s=>s.type==='task_completion'&&s.taskId===t.id&&s.status==='Pending approval');
+   const asset=current.assets.find(a=>a.id===t.assetId);
+   const action=pending?'<span class="pill">Awaiting approval</span>':t.status==='Completed'?'<span class="pill green">Completed</span>':"<button class=\"btn small primary\" onclick=\"submitTaskCompletion('"+t.id+"')\">Submit completion</button>";
+   return '<tr><td><b>'+safe(t.title)+'</b>'+(t.notes?'<div class="muted">'+safe(t.notes)+'</div>':'')+'</td><td>'+safe(asset?.name||'—')+'</td><td>'+safe(t.due||'—')+'</td><td><span class="pill">'+safe(t.status)+'</span></td><td>'+action+'</td></tr>';
+  }).join('');
+  return head('My tasks','View work assigned to you and submit completed work for manager approval.')+'<section class="card"><h3>Assigned tasks</h3>'+(tasks.length?'<div class="tablewrap"><table><thead><tr><th>TASK</th><th>ASSET</th><th>DUE</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>'+rows+'</tbody></table></div>':empty('No tasks assigned','Your manager has not assigned any tasks to this profile yet.'))+'</section>';
+ }
+ if(page==='scanassets')return head('Scan an asset','Scan the QR label on equipment and report an issue.','<button class="btn primary" onclick="scanAssets()">▦ Open camera scanner</button>')+'<section class="card"><p class="muted">After scanning, choose Report issue. Your issue will be sent to your manager for approval.</p></section>';
+ if(page==='mysubmissions'){
+  const rows=current.employeeSubmissions.filter(s=>s.employeeId===employee.id).slice().reverse();
+  return head('My submissions','See what you have sent to your manager and whether it has been approved.')+'<section class="card">'+(rows.length?'<div class="tablewrap"><table><thead><tr><th>SUBMISSION</th><th>DETAIL</th><th>DATE</th><th>STATUS</th><th>MANAGER RESPONSE</th></tr></thead><tbody>'+rows.map(s=>'<tr><td>'+safe(s.type==='issue'?'Asset issue':'Task completion')+'</td><td>'+safe(s.title||current.tasks.find(t=>t.id===s.taskId)?.title||'—')+'</td><td>'+safe(new Date(s.createdAt).toLocaleString())+'</td><td><span class="pill '+(s.status==='Approved'?'green':s.status==='Rejected'?'red':'')+'">'+safe(s.status)+'</span></td><td>'+safe(s.managerNote||'—')+'</td></tr>').join('')+'</tbody></table></div>':empty('No submissions yet','Issues and completion requests you submit will appear here.'))+'</section>';
+ }
+ return head('Employee portal','Your restricted StaffCheck workspace.');
+}
+function submitTaskCompletion(taskId){
+ if(!employeeMode)return toast('Employee profile required.');
+ const task=current.tasks.find(t=>t.id===taskId&&t.employee===activeEmployeeId);if(!task)return toast('Task is not assigned to this employee.');
+ if(current.employeeSubmissions.some(s=>s.type==='task_completion'&&s.taskId===taskId&&s.status==='Pending approval'))return toast('A completion request is already awaiting approval.');
+ const note=prompt('Add a completion note for your manager (optional):')||'';
+ current.employeeSubmissions.push({id:uid(),type:'task_completion',employeeId:activeEmployeeId,taskId:task.id,title:task.title,note:note,status:'Pending approval',createdAt:new Date().toISOString()});
+ save();render();toast('Completion sent to your manager for approval.');
+}
+function openEmployeeIssueForm(assetId){
+ if(!employeeMode)return toast('Employee profile required.');
+ const asset=current.assets.find(a=>a.id===assetId);if(!asset)return toast('Asset not found.');
+ $('modalRoot').innerHTML='<div class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modalhead"><h2>Report an asset issue</h2><button class="btn small" onclick="closeModal()">✕</button></div><div class="notice" style="margin-bottom:12px">Asset: <b>'+safe(asset.name)+'</b> · '+safe(asset.assetCode||'')+'</div><form id="employeeIssueForm"><div class="form-group"><label>ISSUE TITLE</label><input class="field" id="employeeIssueTitle" required placeholder="Describe the problem briefly"></div><div class="form-group"><label>SEVERITY</label><select class="field" id="employeeIssueSeverity"><option>Low</option><option selected>Medium</option><option>High</option><option>Critical</option></select></div><div class="form-group"><label>DESCRIPTION</label><textarea class="field" id="employeeIssueDescription" rows="4" required placeholder="What happened? Include any relevant details."></textarea></div><button class="btn primary">Submit issue for approval</button></form></div></div>';
+ $('employeeIssueForm').onsubmit=e=>{
+  e.preventDefault();const employee=current.employees.find(x=>x.id===activeEmployeeId);if(!employee)return;
+  current.employeeSubmissions.push({id:uid(),type:'issue',employeeId:employee.id,assetId:asset.id,title:$('employeeIssueTitle').value.trim(),severity:$('employeeIssueSeverity').value,description:$('employeeIssueDescription').value.trim(),status:'Pending approval',createdAt:new Date().toISOString()});
+  save();closeModal();page='mysubmissions';render();toast('Issue submitted to your manager for approval.');
+ };
+}
+function approveEmployeeSubmission(id,decision){
+ if(employeeMode)return toast('Management approval required.');
+ const s=current.employeeSubmissions.find(x=>x.id===id&&x.status==='Pending approval');if(!s)return;
+ const note=decision==='Rejected'?(prompt('Reason for rejecting this submission (optional):')||'Not approved'):'Approved by manager';
+ if(decision==='Approved'&&s.type==='issue'){
+  const employee=current.employees.find(e=>e.id===s.employeeId);
+  current.issues.push({id:uid(),assetId:s.assetId,title:s.title,severity:s.severity,description:s.description,reportedBy:employee?.name||'Employee',status:'Open',approvalStatus:'Approved',createdByEmployeeId:s.employeeId,createdAt:new Date().toISOString()});
+ }
+ if(decision==='Approved'&&s.type==='task_completion'){
+  const task=current.tasks.find(t=>t.id===s.taskId&&t.employee===s.employeeId);
+  if(!task){toast('The assigned task could not be found. Review this request manually.');return;}
+  task.completedAt=new Date().toISOString();task.status='Completed';task.completionNote=s.note||'';
+ }
+ s.status=decision;s.managerNote=note;s.reviewedAt=new Date().toISOString();s.reviewedBy=cloudUser?.email||current.name;
+ save();render();toast('Submission '+decision.toLowerCase()+'.');
+}
+function approvalsPage(){
+ const pending=current.employeeSubmissions.filter(s=>s.status==='Pending approval').slice().reverse();
+ const body=pending.length?'<div class="tablewrap"><table><thead><tr><th>EMPLOYEE</th><th>SUBMISSION</th><th>DETAILS</th><th>SUBMITTED</th><th>ACTIONS</th></tr></thead><tbody>'+pending.map(s=>{
+  const emp=current.employees.find(e=>e.id===s.employeeId),asset=current.assets.find(a=>a.id===s.assetId),task=current.tasks.find(t=>t.id===s.taskId);
+  const detail=s.type==='issue'?(asset?.name||'Asset')+' · '+(s.severity||'')+' · '+(s.description||''):task?.title||s.title||'Task completion';
+  return "<tr><td>"+safe(emp?.name||'Former employee')+"</td><td>"+safe(s.type==='issue'?'Asset issue':'Task completion')+"</td><td><b>"+safe(s.title||task?.title||'')+"</b><div class=\"muted\">"+safe(detail)+"</div></td><td>"+safe(new Date(s.createdAt).toLocaleString())+"</td><td><div class=\"actions\"><button class=\"btn small primary\" onclick=\"approveEmployeeSubmission('"+s.id+"','Approved')\">Approve</button><button class=\"btn small danger\" onclick=\"approveEmployeeSubmission('"+s.id+"','Rejected')\">Reject</button></div></td></tr>";
+ }).join('')+'</tbody></table></div>':empty('No submissions awaiting approval','Employee issue reports and completion requests will appear here.');
+ return head('Employee approvals','Review issue reports and task completion requests before they become official records.')+'<div class="stats">'+stat('Pending approval','Awaiting manager review',pending.length)+stat('Approved','All time',current.employeeSubmissions.filter(s=>s.status==='Approved').length)+stat('Rejected','All time',current.employeeSubmissions.filter(s=>s.status==='Rejected').length)+'</div><section class="card"><h3>Submission queue</h3>'+body+'</section>';
+}
+
 function assetQrValue(asset){
  const url=new URL('./',window.location.href);url.search='';url.hash='';url.searchParams.set('asset',asset.id);return url.href;
 }
@@ -357,6 +469,7 @@ function assetsPage(){
  return head('Assets','Register physical assets, print QR labels and connect jobs and issues to each asset.','<div class="asset-toolbar">'+add+scan+'</div>')+'<div class="stats">'+stat('Registered assets','All asset records',rows.length)+stat('Active','Available assets',rows.filter(a=>(a.status||'Active')==='Active').length)+stat('In maintenance','Currently unavailable',rows.filter(a=>a.status==='In maintenance').length)+stat('Open issues','Not yet resolved',(current.issues||[]).filter(i=>i.status!=='Resolved').length)+'</div><section class="card">'+body+'</section>';
 }
 function viewAsset(id){
+ if(employeeMode)return viewEmployeeAsset(id);
  const a=current.assets.find(x=>x.id===id);if(!a)return toast('Asset not found in this workspace.');
  const tasks=current.tasks.filter(t=>t.assetId===id),issues=(current.issues||[]).filter(i=>i.assetId===id);
  const assigned=current.employees.find(e=>e.id===a.employee)?.name||'Unassigned';
@@ -373,6 +486,12 @@ function viewAsset(id){
   $('assetQrCode').innerHTML='';new QRCode($('assetQrCode'),{text:assetQrValue(a),width:220,height:220,colorDark:'#17191c',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
  }else $('assetQrCode').textContent='QR generator unavailable. Check your connection and reload StaffCheck.';
 }
+
+function viewEmployeeAsset(id){
+ const a=current.assets.find(x=>x.id===id);if(!a)return toast('Asset not found in this workspace.');
+ $('modalRoot').innerHTML="<div class=\"modalback\" onclick=\"if(event.target===this)closeModal()\"><div class=\"modal\"><div class=\"modalhead\"><h2>Asset information</h2><button class=\"btn small\" onclick=\"closeModal()\">✕</button></div><div class=\"asset-detail-fields\"><div class=\"asset-detail-field\"><small>ASSET</small><strong>"+safe(a.name)+"</strong></div><div class=\"asset-detail-field\"><small>ASSET ID</small><strong>"+safe(a.assetCode||'')+"</strong></div><div class=\"asset-detail-field\"><small>CATEGORY</small><strong>"+safe(a.category||'Other')+"</strong></div><div class=\"asset-detail-field\"><small>LOCATION</small><strong>"+safe(a.location||'—')+"</strong></div><div class=\"asset-detail-field\"><small>STATUS</small><strong>"+safe(a.status||'Active')+"</strong></div></div><p class=\"muted\">Report damage, faults or maintenance needs to your manager.</p><div class=\"modalfoot\"><button class=\"btn primary\" onclick=\"openEmployeeIssueForm('"+a.id+"')\">＋ Report issue</button><button class=\"btn\" onclick=\"closeModal()\">Close</button></div></div></div>";
+}
+
 function printAssetLabel(id){
  if(!current.assets.some(a=>a.id===id))return;
  document.body.classList.add('asset-label-print');window.addEventListener('afterprint',()=>document.body.classList.remove('asset-label-print'),{once:true});window.print();setTimeout(()=>document.body.classList.remove('asset-label-print'),120000);

@@ -796,4 +796,4 @@ function closeModal(){if(activeAssetScanner)stopAssetScanner();$('modalRoot').in
 function deleteWorkspace(){if(!confirm('Permanently delete this workspace and all its data from this browser?'))return;accounts=accounts.filter(a=>a.id!==current.id);persist();logout();showRegister();toast('Workspace deleted.')}
 function toast(s){$('toastRoot').innerHTML=`<div class="toast">${safe(s)}</div>`;setTimeout(()=>$('toastRoot').innerHTML='',2600)}
 load();if(accounts.length||storageProblem)showLogin();else showRegister();if(storageProblem)showAuthNotice(storageProblem);initCloud();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script><script src="./operations.js"></script></body></html>
+</script><script src="./operations.js?release=22"></script></body></html>

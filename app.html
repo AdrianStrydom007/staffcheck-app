@@ -20,6 +20,7 @@ const KEY='staffcheck-workspaces-v2';const BACKUP_KEY='staffcheck-workspaces-bac
 const persist=()=>{const raw=JSON.stringify(accounts);try{localStorage.setItem(BACKUP_KEY,raw);localStorage.setItem(KEY,raw);if(localStorage.getItem(KEY)!==raw)throw new Error('Save verification failed.');return true}catch(e){storageProblem='Your browser blocked saving. Check that Safari is not in Private Browsing and that website data is allowed.';toast(storageProblem);return false}};const initials=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();function showLogin(){$('registerView').classList.add('hidden');$('loginView').classList.remove('hidden')}function showRegister(){$('loginView').classList.add('hidden');$('registerView').classList.remove('hidden')}
 const SUPABASE_URL='https://hndefpagejbbjwyytiae.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_D41SHisO_OUGOtTHRfkLvw_FYkD93Og';
+const APP_REDIRECT_URL='https://adrianstrydom007.github.io/staffcheck-app/';
 const {createClient}=window.supabase||{};
 const sb=createClient?createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
 const CLOUD_BACKUP_PREFIX='staffcheck-cloud-recovery-v1:';
@@ -174,7 +175,7 @@ async function handleRegistration(e){
  if(password.length<8)return toast('Choose a password with at least 8 characters.');
  const button=$('registerForm').querySelector('button[type="submit"]');button.disabled=true;button.textContent='Creating secure account…';
  try{
-  const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:fullName,business_name:business},emailRedirectTo:window.location.href}});
+  const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:fullName,business_name:business},emailRedirectTo:APP_REDIRECT_URL}});
   if(error)throw error;
   if(data.session&&data.user){
    await openCloudWorkspace(data.user);
@@ -207,7 +208,7 @@ async function sendPasswordReset(){
  const email=prompt('Enter the email address for your StaffCheck account:');
  if(!email)return;
  try{
-  const {error}=await sb.auth.resetPasswordForEmail(email.trim().toLowerCase(),{redirectTo:window.location.href});
+  const {error}=await sb.auth.resetPasswordForEmail(email.trim().toLowerCase(),{redirectTo:APP_REDIRECT_URL});
   if(error)throw error;
   toast('Password reset instructions sent. Check your email.');
  }catch(error){console.error(error);toast(error.message||'Could not send password reset email.');}
@@ -244,7 +245,7 @@ async function flushCloudSave(){
  const version=++cloudSaveVersion;
  const snapshot=cleanWorkspace(current);
  setSaveState('Finishing cloud save…','pending');
- cloudSaveChain=cloudSaveChain.then(async()=>{
+ cloudSaveChain=cloudSaveChain.catch(()=>{}).then(async()=>{
   const {error}=await sb.from('workspace_data').upsert({
    business_id:cloudBusinessId,data:snapshot,updated_by:cloudUser.id,updated_at:new Date().toISOString()
   },{onConflict:'business_id'});

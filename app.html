@@ -3,31 +3,252 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#17191c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="StaffCheck"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"><title>StaffCheck — Work accountability</title>
 <style>
-:root{--ink:#17191c;--muted:#6e756c;--line:#e7eae4;--bg:#f5f7f3;--lime:#b5e66a;--white:#fff;--red:#c84b4b;--shadow:0 12px 32px #1820180d}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}.muted{color:var(--muted)}.auth{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 15% 15%,#e9f5d9,transparent 38%),var(--bg)}.auth-card{width:min(100%,460px);background:#fff;border:1px solid var(--line);border-radius:22px;padding:30px;box-shadow:var(--shadow)}.brand{display:flex;align-items:center;gap:12px;font-weight:850;font-size:20px}.mark{width:42px;height:42px;border-radius:13px;background:var(--lime);display:grid;place-items:center;font-size:24px;font-weight:950}.tag{font-size:11px;letter-spacing:1.8px;color:var(--muted);margin:5px 0 26px}.auth h1{font-size:25px;margin:0 0 7px}.auth p{color:var(--muted);line-height:1.55}.field{width:100%;border:1px solid #dfe4db;background:#fff;border-radius:10px;padding:11px 12px;outline:none;color:var(--ink)}.field:focus{border-color:#8dbd4b;box-shadow:0 0 0 3px #b5e66a33}.form-group{display:grid;gap:6px;margin:14px 0}.form-group label{font-size:11px;font-weight:800;letter-spacing:.7px;color:#596157}.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;font-weight:700;color:var(--ink)}.btn.primary{background:var(--lime);border-color:var(--lime)}.btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}.btn.danger{color:var(--red)}.btn.small{padding:6px 9px;font-size:12px}.btn:disabled{opacity:.5;cursor:not-allowed}.auth .btn{width:100%;margin-top:8px;padding:12px}.auth-switch{text-align:center;margin-top:17px;font-size:13px}.link{color:#527c20;text-decoration:underline;cursor:pointer;font-weight:700}.app{min-height:100vh}.topbar{height:68px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px;position:sticky;top:0;z-index:5}.topbrand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:18px}.topbrand .mark{width:34px;height:34px;font-size:20px}.userbox{display:flex;align-items:center;gap:12px}.avatar{width:34px;height:34px;border-radius:50%;background:#edf4e3;display:grid;place-items:center;font-weight:800}.layout{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 68px)}aside{background:#fff;border-right:1px solid var(--line);padding:20px 14px}.biz{padding:10px 12px 18px;border-bottom:1px solid var(--line);margin-bottom:14px}.biz strong{display:block;font-size:14px}.biz small{color:var(--muted)}nav{display:grid;gap:4px}.navbtn{border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:9px;color:#586057;font-weight:650}.navbtn.active,.navbtn:hover{background:#f0f6e7;color:#25351a}.navbtn span{display:inline-block;width:24px}.main{padding:28px;max-width:1400px;width:100%;margin:auto}.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:22px}.pagehead h1{font-size:25px;margin:0 0 5px}.pagehead p{margin:0;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.stat,.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:var(--shadow)}.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin:7px 0}.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.card h3{font-size:15px;margin:0 0 14px}.empty{padding:32px 16px;text-align:center;color:var(--muted);border:1px dashed #dce2d6;border-radius:12px;background:#fbfcfa}.empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:6px}.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}.toolbar .field{max-width:280px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-size:10px;letter-spacing:.8px}td:last-child{text-align:right}.pill{display:inline-block;border-radius:30px;background:#f0f2ed;padding:5px 9px;font-size:11px;font-weight:700}.pill.green{background:#edf7e3;color:#47721d}.pill.red{background:#fff0ef;color:#b83d3d}.actions{display:flex;gap:6px;justify-content:flex-end}.modalback{position:fixed;inset:0;background:#10151080;display:grid;place-items:center;padding:16px;z-index:10}.modal{background:#fff;border-radius:16px;padding:22px;width:min(100%,560px);max-height:90vh;overflow:auto;box-shadow:0 20px 60px #0003}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.modalhead h2{font-size:19px;margin:0}.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.notice{padding:11px 13px;background:#f2f7e9;border-radius:9px;color:#506b32;font-size:12px;line-height:1.5}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#20251e;color:white;padding:11px 16px;border-radius:30px;z-index:20;box-shadow:var(--shadow)}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mobile-nav{display:none}.sectiontitle{font-size:12px;color:var(--muted);font-weight:800;letter-spacing:1px;margin:22px 0 10px}
+:root{--ink:#17191c;--muted:#6e756c;--line:#e7eae4;--bg:#f5f7f3;--lime:#b5e66a;--white:#fff;--red:#c84b4b;--shadow:0 12px 32px #1820180d}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}.muted{color:var(--muted)}.auth{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 15% 15%,#e9f5d9,transparent 38%),var(--bg)}.auth-card{width:min(100%,460px);background:#fff;border:1px solid var(--line);border-radius:22px;padding:30px;box-shadow:var(--shadow)}.brand{display:flex;align-items:center;gap:12px;font-weight:850;font-size:20px}.mark{width:42px;height:42px;border-radius:13px;background:var(--lime);display:grid;place-items:center;font-size:24px;font-weight:950}.tag{font-size:11px;letter-spacing:1.8px;color:var(--muted);margin:5px 0 26px}.auth h1{font-size:25px;margin:0 0 7px}.auth p{color:var(--muted);line-height:1.55}.field{width:100%;border:1px solid #dfe4db;background:#fff;border-radius:10px;padding:11px 12px;outline:none;color:var(--ink)}.field:focus{border-color:#8dbd4b;box-shadow:0 0 0 3px #b5e66a33}.form-group{display:grid;gap:6px;margin:14px 0}.form-group label{font-size:11px;font-weight:800;letter-spacing:.7px;color:#596157}.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;font-weight:700;color:var(--ink)}.btn.primary{background:var(--lime);border-color:var(--lime)}.btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}.btn.danger{color:var(--red)}.btn.small{padding:6px 9px;font-size:12px}.btn:disabled{opacity:.5;cursor:not-allowed}.auth .btn{width:100%;margin-top:8px;padding:12px}.auth-switch{text-align:center;margin-top:17px;font-size:13px}.link{color:#527c20;text-decoration:underline;cursor:pointer;font-weight:700}.app{min-height:100vh}.topbar{height:68px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px;position:sticky;top:0;z-index:5}.topbrand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:18px}.topbrand .mark{width:34px;height:34px;font-size:20px}.userbox{display:flex;align-items:center;gap:12px}.save-indicator{font-size:11px;color:#61705b;font-weight:700;white-space:nowrap}.save-indicator.error{color:#b83d3d}.save-indicator.pending{color:#8a6a1c}.avatar{width:34px;height:34px;border-radius:50%;background:#edf4e3;display:grid;place-items:center;font-weight:800}.layout{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 68px)}aside{background:#fff;border-right:1px solid var(--line);padding:20px 14px}.biz{padding:10px 12px 18px;border-bottom:1px solid var(--line);margin-bottom:14px}.biz strong{display:block;font-size:14px}.biz small{color:var(--muted)}nav{display:grid;gap:4px}.navbtn{border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:9px;color:#586057;font-weight:650}.navbtn.active,.navbtn:hover{background:#f0f6e7;color:#25351a}.navbtn span{display:inline-block;width:24px}.main{padding:28px;max-width:1400px;width:100%;margin:auto}.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:22px}.pagehead h1{font-size:25px;margin:0 0 5px}.pagehead p{margin:0;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.stat,.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:var(--shadow)}.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin:7px 0}.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.card h3{font-size:15px;margin:0 0 14px}.empty{padding:32px 16px;text-align:center;color:var(--muted);border:1px dashed #dce2d6;border-radius:12px;background:#fbfcfa}.empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:6px}.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}.toolbar .field{max-width:280px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-size:10px;letter-spacing:.8px}td:last-child{text-align:right}.pill{display:inline-block;border-radius:30px;background:#f0f2ed;padding:5px 9px;font-size:11px;font-weight:700}.pill.green{background:#edf7e3;color:#47721d}.pill.red{background:#fff0ef;color:#b83d3d}.actions{display:flex;gap:6px;justify-content:flex-end}.modalback{position:fixed;inset:0;background:#10151080;display:grid;place-items:center;padding:16px;z-index:10}.modal{background:#fff;border-radius:16px;padding:22px;width:min(100%,560px);max-height:90vh;overflow:auto;box-shadow:0 20px 60px #0003}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.modalhead h2{font-size:19px;margin:0}.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.notice{padding:11px 13px;background:#f2f7e9;border-radius:9px;color:#506b32;font-size:12px;line-height:1.5}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#20251e;color:white;padding:11px 16px;border-radius:30px;z-index:20;box-shadow:var(--shadow)}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mobile-nav{display:none}.sectiontitle{font-size:12px;color:var(--muted);font-weight:800;letter-spacing:1px;margin:22px 0 10px}
 html,body{min-height:100%;overflow-x:hidden}body{overflow-y:auto;-webkit-overflow-scrolling:touch}.app,.layout,.main{min-width:0}.main{overflow:visible}.tablewrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
-@media(max-width:850px){.layout{grid-template-columns:minmax(0,1fr)}aside{display:none}.main{padding:18px 14px calc(104px + env(safe-area-inset-bottom));width:100%}.topbar{padding:0 14px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat,.card{min-width:0;padding:14px}.grid{grid-template-columns:minmax(0,1fr)}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;max-width:100vw;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;gap:2px;background:#fff;border-top:1px solid var(--line);z-index:6;padding:7px 8px calc(7px + env(safe-area-inset-bottom));scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}.mobile-nav::-webkit-scrollbar{display:none}.mobile-nav button{flex:0 0 76px;min-width:76px;border:0;background:none;color:#596157;font-size:10px;display:grid;gap:3px;justify-items:center;align-content:center;padding:5px 2px;white-space:nowrap}.mobile-nav button.active{color:#456d1b;font-weight:800}.pagehead{align-items:flex-start;flex-direction:column}.pagehead h1{font-size:21px}.userbox #userLabel{display:none}.toolbar{align-items:stretch}.toolbar .field{max-width:none;width:100%}.two{grid-template-columns:1fr}.modalback{align-items:end;padding:8px}.modal{width:100%;max-height:88dvh;padding:18px}.tablewrap table{min-width:600px}}
+@media(max-width:850px){.layout{grid-template-columns:minmax(0,1fr)}aside{display:none}.main{padding:18px 14px calc(104px + env(safe-area-inset-bottom));width:100%}.topbar{padding:0 14px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat,.card{min-width:0;padding:14px}.grid{grid-template-columns:minmax(0,1fr)}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;max-width:100vw;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;gap:2px;background:#fff;border-top:1px solid var(--line);z-index:6;padding:7px 8px calc(7px + env(safe-area-inset-bottom));scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}.mobile-nav::-webkit-scrollbar{display:none}.mobile-nav button{flex:0 0 76px;min-width:76px;border:0;background:none;color:#596157;font-size:10px;display:grid;gap:3px;justify-items:center;align-content:center;padding:5px 2px;white-space:nowrap}.mobile-nav button.active{color:#456d1b;font-weight:800}.pagehead{align-items:flex-start;flex-direction:column}.pagehead h1{font-size:21px}.userbox #userLabel{display:none}.save-indicator{display:none}.toolbar{align-items:stretch}.toolbar .field{max-width:none;width:100%}.two{grid-template-columns:1fr}.modalback{align-items:end;padding:8px}.modal{width:100%;max-height:88dvh;padding:18px}.tablewrap table{min-width:600px}}
 @media print{@page{size:A4;margin:14mm}body{background:#fff!important;color:#17191c!important;font-size:10pt}.topbar,aside,.mobile-nav,#modalRoot,#toastRoot,.no-print,button{display:none!important}.app,.layout,.main{display:block!important;min-height:0!important;width:100%!important;max-width:none!important;padding:0!important;margin:0!important}.pagehead{display:block!important;margin:0 0 18px!important;border-bottom:2px solid #b5e66a;padding-bottom:12px}.pagehead:before{content:'STAFFCHECK';display:block;font-size:10pt;font-weight:800;letter-spacing:2px;margin-bottom:8px}.pagehead h1{font-size:22pt!important;margin:0 0 4px!important}.pagehead p{font-size:9pt!important;color:#555!important}.stats{grid-template-columns:repeat(4,1fr)!important;gap:8px!important}.stat,.card{box-shadow:none!important;border:1px solid #d9ded5!important;break-inside:avoid;padding:12px!important;margin-bottom:10px!important}.stat strong{font-size:19pt!important}.grid{grid-template-columns:1fr 1fr!important;gap:10px!important}.tablewrap{overflow:visible!important}table{min-width:0!important;width:100%!important}th,td{font-size:8pt!important;padding:6px!important}tr{break-inside:avoid}.pill{border:1px solid #ccc!important;background:#fff!important;color:#17191c!important}.muted{color:#555!important}.report-foot{display:block!important;margin-top:18px;padding-top:8px;border-top:1px solid #ddd;font-size:8pt;color:#555}.empty{border:1px dashed #aaa!important}.card h3{font-size:12pt!important}}
 .report-foot{display:none}
 .task-pdf-heading{display:none}
 @media print{body.task-print #main>*:not(#taskRegister){display:none!important}body.task-print #taskRegister{display:block!important;border:0!important;padding:0!important;margin:0!important}body.task-print #taskRegister .task-pdf-heading{display:block!important;border-bottom:2px solid #b5e66a;padding-bottom:12px;margin-bottom:18px}body.task-print #taskRegister .task-pdf-heading h1{font-size:22pt;margin:0 0 5px}body.task-print #taskRegister .task-pdf-heading p{font-size:9pt;color:#555}body.task-print #taskRegister h3{font-size:15pt;margin-bottom:14px}}
-</style></head><body>
-<div id="auth" class="auth"><div class="auth-card"><div class="brand"><div class="mark">S</div>StaffCheck</div><div class="tag">WORK ACCOUNTABILITY, SIMPLIFIED.</div><div id="registerView"><h1>Create your workspace</h1><p>Set up your own business space. Your information stays in this browser on this device.</p><form id="registerForm"><div class="form-group"><label>YOUR FULL NAME</label><input class="field" id="regName" required placeholder="Full name" autocomplete="name"></div><div class="form-group"><label>EMAIL ADDRESS</label><input class="field" id="regEmail" type="email" required placeholder="you@example.com" autocomplete="email"></div><div class="form-group"><label>PASSWORD</label><input class="field" id="regPassword" type="password" required minlength="4" placeholder="Create a password" autocomplete="new-password"></div><div class="form-group"><label>BUSINESS / WORKSPACE NAME</label><input class="field" id="regBusiness" required placeholder="Your business name"></div><button class="btn primary" type="submit">Create my workspace</button></form><div class="auth-switch">Already have a profile? <span class="link" onclick="showLogin()">Sign in</span></div></div><div id="loginView" class="hidden"><h1>Welcome back</h1><p>Sign in to open your saved workspace on this device.</p><form id="loginForm"><div class="form-group"><label>EMAIL ADDRESS</label><input class="field" id="loginEmail" type="email" required autocomplete="username" placeholder="you@example.com"></div><div class="form-group"><label>PASSWORD</label><input class="field" id="loginPassword" type="password" required autocomplete="current-password" placeholder="Your password"></div><button class="btn primary" type="submit">Sign in</button></form><div class="auth-switch">New to StaffCheck? <span class="link" onclick="showRegister()">Create a workspace</span></div></div><div class="notice" style="margin-top:22px">Testing version: profiles and records are saved locally in this browser. This is not secure account authentication and data does not sync to other devices.</div></div></div>
-<div id="app" class="app hidden"><header class="topbar"><div class="topbrand"><div class="mark">S</div>StaffCheck</div><div class="userbox"><div class="avatar" id="userInitials">U</div><span id="userLabel"></span><button class="btn small" onclick="logout()">Sign out</button></div></header><div class="layout"><aside><div class="biz"><strong id="sideBusiness">My workspace</strong><small id="sideOwner">Administrator</small></div><nav id="sideNav"></nav></aside><main class="main" id="main"></main></div><div class="mobile-nav" id="mobileNav"></div></div>
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+</head><body>
+<div id="auth" class="auth"><div class="auth-card"><div class="brand"><div class="mark">S</div>StaffCheck</div><div class="tag">WORK ACCOUNTABILITY, SIMPLIFIED.</div><div id="registerView"><h1>Create your workspace</h1><p>Create a secure account for your business. Your workspace will sync through Supabase across your devices.</p><form id="registerForm"><div class="form-group"><label>YOUR FULL NAME</label><input class="field" id="regName" required placeholder="Full name" autocomplete="name"></div><div class="form-group"><label>EMAIL ADDRESS</label><input class="field" id="regEmail" type="email" required placeholder="you@example.com" autocomplete="email"></div><div class="form-group"><label>PASSWORD</label><input class="field" id="regPassword" type="password" required minlength="8" placeholder="Create a password" autocomplete="new-password"></div><div class="form-group"><label>BUSINESS / WORKSPACE NAME</label><input class="field" id="regBusiness" required placeholder="Your business name"></div><button class="btn primary" type="submit">Create my workspace</button></form><div class="auth-switch">Already have a profile? <span class="link" onclick="showLogin()">Sign in</span></div></div><div id="loginView" class="hidden"><h1>Welcome back</h1><p>Sign in to securely access your cloud workspace.</p><form id="loginForm"><div class="form-group"><label>EMAIL ADDRESS</label><input class="field" id="loginEmail" type="email" required autocomplete="username" placeholder="you@example.com"></div><div class="form-group"><label>PASSWORD</label><input class="field" id="loginPassword" type="password" required autocomplete="current-password" placeholder="Your password"></div><button class="btn primary" type="submit">Sign in</button></form><div class="auth-switch"><span class="link" onclick="sendPasswordReset()">Forgot your password?</span></div><div class="auth-switch">New to StaffCheck? <span class="link" onclick="showRegister()">Create a workspace</span></div></div><div class="notice" id="authNotice" style="margin-top:22px">StaffCheck uses secure Supabase authentication and cloud storage. Use the same email address as your previous local profile to import your existing records after signing in.</div></div></div>
+<div id="app" class="app hidden"><header class="topbar"><div class="topbrand"><div class="mark">S</div>StaffCheck</div><div class="userbox"><span id="cloudSaveState" class="save-indicator">Connecting…</span><div class="avatar" id="userInitials">U</div><span id="userLabel"></span><button class="btn small" onclick="logout()">Sign out</button></div></header><div class="layout"><aside><div class="biz"><strong id="sideBusiness">My workspace</strong><small id="sideOwner">Administrator</small></div><nav id="sideNav"></nav></aside><main class="main" id="main"></main></div><div class="mobile-nav" id="mobileNav"></div></div>
 <div id="modalRoot"></div><div id="toastRoot"></div>
 <script>
 const KEY='staffcheck-workspaces-v2';const BACKUP_KEY='staffcheck-workspaces-backup-v1';const SESSION_KEY='staffcheck-active-profile-v1';let storageProblem='';let accounts=[],current=null,page='dashboard';const $=id=>document.getElementById(id);const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const load=()=>{storageProblem='';try{const raw=localStorage.getItem(KEY);if(raw!==null){accounts=JSON.parse(raw);if(!Array.isArray(accounts))throw new Error('Saved profile data is not in the expected format.');return}const backup=localStorage.getItem(BACKUP_KEY);if(backup!==null){accounts=JSON.parse(backup);if(!Array.isArray(accounts))throw new Error('Backup data is not in the expected format.');localStorage.setItem(KEY,backup);return}accounts=[]}catch(e){try{const backup=localStorage.getItem(BACKUP_KEY);if(backup){const recovered=JSON.parse(backup);if(Array.isArray(recovered)){accounts=recovered;localStorage.setItem(KEY,backup);storageProblem='Your saved profile was recovered from a local backup.';return}}}catch{}storageProblem='StaffCheck could not read its saved browser data. Do not register again or clear browser data; your existing information may still be recoverable.';accounts=[]}};
 const persist=()=>{const raw=JSON.stringify(accounts);try{localStorage.setItem(BACKUP_KEY,raw);localStorage.setItem(KEY,raw);if(localStorage.getItem(KEY)!==raw)throw new Error('Save verification failed.');return true}catch(e){storageProblem='Your browser blocked saving. Check that Safari is not in Private Browsing and that website data is allowed.';toast(storageProblem);return false}};const initials=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();function showLogin(){$('registerView').classList.add('hidden');$('loginView').classList.remove('hidden')}function showRegister(){$('loginView').classList.add('hidden');$('registerView').classList.remove('hidden')}
-$('registerForm').addEventListener('submit',e=>{e.preventDefault();load();const email=$('regEmail').value.trim().toLowerCase();if(accounts.some(a=>a.email===email)){showLogin();$('loginEmail').value=email;return toast('A profile with this email already exists on this device. Please sign in instead.');}const name=$('regName').value.trim(),business=$('regBusiness').value.trim();const account={id:uid(),name,email,password:$('regPassword').value,business,created:new Date().toISOString(),employees:[],departments:[],tasks:[],projects:[],checklists:[],attendance:[],issues:[]};accounts.push(account);if(!persist()){accounts=accounts.filter(a=>a.id!==account.id);return}enter(account.id)});
-$('loginForm').addEventListener('submit',e=>{e.preventDefault();load();const a=accounts.find(x=>x.email===$('loginEmail').value.trim().toLowerCase()&&x.password===$('loginPassword').value);if(!a){if(storageProblem)return toast(storageProblem);return toast('No matching profile was found in this browser. Check the email and password, and make sure you are using the same browser and device where you registered. Do not register again yet.')}enter(a.id)});
-function enter(id){load();current=accounts.find(a=>a.id===id);if(current){current.projects=current.projects||[];current.tasks=current.tasks||[];current.employees.forEach(e=>{if(!e.weeklyHours)e.weeklyHours=40})}if(!current){localStorage.removeItem(SESSION_KEY);return}localStorage.setItem(SESSION_KEY,id);page='dashboard';$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('userLabel').textContent=current.name;$('userInitials').textContent=initials(current.name);$('sideBusiness').textContent=current.business;$('sideOwner').textContent='Workspace administrator';render()}
-function logout(){localStorage.removeItem(SESSION_KEY);current=null;$('app').classList.add('hidden');$('auth').classList.remove('hidden');$('loginEmail').value='';$('loginPassword').value='';showLogin()}
-function save(){current.projects=current.projects||[];const i=accounts.findIndex(a=>a.id===current.id);if(i>=0)accounts[i]=current;return persist()}
+const SUPABASE_URL='https://hndefpagejbbjwyytiae.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_D41SHisO_OUGOtTHRfkLvw_FYkD93Og';
+const {createClient}=window.supabase||{};
+const sb=createClient?createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+const CLOUD_BACKUP_PREFIX='staffcheck-cloud-recovery-v1:';
+let cloudUser=null,cloudBusinessId=null,cloudSaveTimer=null,cloudSaveChain=Promise.resolve(),cloudSaveVersion=0,cloudReady=false;
+
+function setSaveState(label,kind='ok'){
+ const el=$('cloudSaveState');if(!el)return;el.textContent=label;el.className='save-indicator'+(kind==='error'?' error':kind==='pending'?' pending':'');
+}
+function showAuthNotice(message){
+ const el=$('authNotice');if(el)el.textContent=message;
+}
+function legacyWorkspaceFor(email){
+ return accounts.find(a=>String(a.email||'').trim().toLowerCase()===String(email||'').trim().toLowerCase())||null;
+}
+function cleanWorkspace(source){
+ const copy=JSON.parse(JSON.stringify(source||{}));
+ delete copy.password;delete copy.passwordHash;
+ copy.employees=Array.isArray(copy.employees)?copy.employees:[];
+ copy.departments=Array.isArray(copy.departments)?copy.departments:[];
+ copy.tasks=Array.isArray(copy.tasks)?copy.tasks:[];
+ copy.projects=Array.isArray(copy.projects)?copy.projects:[];
+ copy.checklists=Array.isArray(copy.checklists)?copy.checklists:[];
+ copy.attendance=Array.isArray(copy.attendance)?copy.attendance:[];
+ copy.issues=Array.isArray(copy.issues)?copy.issues:[];
+ return copy;
+}
+function hasWorkspaceRecords(w){
+ return ['employees','departments','tasks','projects','checklists','attendance','issues'].some(k=>Array.isArray(w[k])&&w[k].length>0);
+}
+function saveLocalRecoveryCopy(){
+ if(!current||!cloudBusinessId)return;
+ try{
+  const copy=cleanWorkspace(current);
+  copy.recoveryCreatedAt=new Date().toISOString();
+  localStorage.setItem(CLOUD_BACKUP_PREFIX+cloudBusinessId,JSON.stringify(copy));
+ }catch(e){setSaveState('Cloud only (local backup blocked)','pending');}
+}
+function scheduleCloudSave(){
+ if(!current||!cloudBusinessId||!cloudUser||!sb)return;
+ saveLocalRecoveryCopy();
+ const version=++cloudSaveVersion;
+ const snapshot=cleanWorkspace(current);
+ setSaveState('Saving…','pending');
+ clearTimeout(cloudSaveTimer);
+ cloudSaveTimer=setTimeout(()=>{
+  cloudSaveChain=cloudSaveChain.then(async()=>{
+   if(version!==cloudSaveVersion)return;
+   const {error}=await sb.from('workspace_data').upsert({
+    business_id:cloudBusinessId,
+    data:snapshot,
+    updated_by:cloudUser.id,
+    updated_at:new Date().toISOString()
+   },{onConflict:'business_id'});
+   if(error)throw error;
+   if(version===cloudSaveVersion)setSaveState('Saved to cloud','ok');
+  }).catch(error=>{
+   console.error('StaffCheck cloud save failed:',error);
+   setSaveState('Save failed — retrying','error');
+   setTimeout(()=>{if(navigator.onLine&&current&&cloudBusinessId)scheduleCloudSave();},7000);
+  });
+ },500);
+}
+window.addEventListener('online',()=>{if(current)scheduleCloudSave();});
+
+async function openCloudWorkspace(user){
+ if(!sb||!user)throw new Error('Your secure sign-in session is unavailable. Please sign in again.');
+ setSaveState('Loading cloud data','pending');
+ let {data:membership,error:memberError}=await sb.from('memberships').select('business_id,role').eq('user_id',user.id).maybeSingle();
+ if(memberError)throw memberError;
+ if(!membership){
+  const meta=user.user_metadata||{};
+  const fullName=String(meta.full_name||'').trim()||String(user.email||'').split('@')[0];
+  const businessName=String(meta.business_name||'').trim()||prompt('Enter your business / workspace name:');
+  if(!businessName)throw new Error('A business name is required before your workspace can be created.');
+  const {data:newBusinessId,error:createError}=await sb.rpc('create_staffcheck_workspace',{p_business_name:businessName,p_full_name:fullName});
+  if(createError)throw createError;
+  const again=await sb.from('memberships').select('business_id,role').eq('user_id',user.id).maybeSingle();
+  if(again.error)throw again.error;
+  membership=again.data;
+  if(!membership||membership.business_id!==newBusinessId)throw new Error('Your account was created, but StaffCheck could not confirm its workspace membership. Please sign out and sign in again.');
+ }
+ cloudBusinessId=membership.business_id;
+ const [{data:business,error:businessError},{data:workspaceRow,error:workspaceError}]=await Promise.all([
+  sb.from('businesses').select('id,name').eq('id',cloudBusinessId).single(),
+  sb.from('workspace_data').select('data,updated_at').eq('business_id',cloudBusinessId).maybeSingle()
+ ]);
+ if(businessError)throw businessError;
+ if(workspaceError)throw workspaceError;
+ let remoteData=cleanWorkspace(workspaceRow?.data||{});
+ const legacy=legacyWorkspaceFor(user.email);
+ if(!hasWorkspaceRecords(remoteData)&&legacy&&hasWorkspaceRecords(legacy)){
+  const doImport=confirm('We found older StaffCheck records saved in this browser for '+user.email+'. Import those employees, tasks, projects, departments, checklists and attendance records into your new cloud workspace? Your old local copy will remain untouched. Your old password will NOT be imported.');
+  if(doImport){
+   remoteData=cleanWorkspace(legacy);
+   remoteData.business=business.name;
+   remoteData.name=String(user.user_metadata?.full_name||legacy.name||'').trim();
+   remoteData.email=user.email;
+   remoteData.businessId=cloudBusinessId;
+   const {error:importError}=await sb.from('workspace_data').upsert({
+    business_id:cloudBusinessId,data:remoteData,updated_by:user.id,updated_at:new Date().toISOString()
+   },{onConflict:'business_id'});
+   if(importError)throw importError;
+   showAuthNotice('Your previous local records have been imported into your cloud workspace. Your local copy remains saved in this browser.');
+  }
+ }
+ current=Object.assign({},remoteData,{
+  id:cloudBusinessId,
+  businessId:cloudBusinessId,
+  name:String(remoteData.name||user.user_metadata?.full_name||user.email?.split('@')[0]||'StaffCheck user'),
+  email:user.email||'',
+  business:business.name
+ });
+ delete current.password;
+ current.projects=current.projects||[];
+ current.employees.forEach(e=>{if(!e.weeklyHours)e.weeklyHours=40});
+ cloudUser=user;cloudReady=true;
+ $('auth').classList.add('hidden');$('app').classList.remove('hidden');
+ $('userLabel').textContent=current.name;
+ $('userInitials').textContent=initials(current.name);
+ $('sideBusiness').textContent=current.business;
+ $('sideOwner').textContent='Workspace administrator';
+ saveLocalRecoveryCopy();
+ setSaveState('Saved to cloud','ok');
+ page='dashboard';render();
+}
+async function handleRegistration(e){
+ e.preventDefault();if(!sb)return toast('The secure sign-in service could not load. Refresh this page and try again.');
+ const fullName=$('regName').value.trim(),email=$('regEmail').value.trim().toLowerCase(),password=$('regPassword').value,business=$('regBusiness').value.trim();
+ if(password.length<8)return toast('Choose a password with at least 8 characters.');
+ const button=$('registerForm').querySelector('button[type="submit"]');button.disabled=true;button.textContent='Creating secure account…';
+ try{
+  const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:fullName,business_name:business},emailRedirectTo:window.location.href}});
+  if(error)throw error;
+  if(data.session&&data.user){
+   await openCloudWorkspace(data.user);
+   toast('Your secure cloud workspace is ready.');
+  }else{
+   showLogin();$('loginEmail').value=email;
+   showAuthNotice('Account created. Check your inbox and confirm your email address, then return here and sign in. Your workspace will be created after confirmation.');
+   toast('Check your email to confirm your account.');
+  }
+ }catch(error){console.error(error);toast(error.message||'Account creation failed.');}
+ finally{button.disabled=false;button.textContent='Create my workspace';}
+}
+async function handleLogin(e){
+ e.preventDefault();if(!sb)return toast('The secure sign-in service could not load. Refresh this page and try again.');
+ const email=$('loginEmail').value.trim().toLowerCase(),password=$('loginPassword').value;
+ const button=$('loginForm').querySelector('button[type="submit"]');button.disabled=true;button.textContent='Signing in…';
+ try{
+  const {data,error}=await sb.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  await openCloudWorkspace(data.user);
+  toast('Signed in. Your workspace is synced to the cloud.');
+ }catch(error){console.error(error);toast(error.message||'Sign-in failed.');}
+ finally{button.disabled=false;button.textContent='Sign in';}
+}
+$('registerForm').addEventListener('submit',handleRegistration);
+$('loginForm').addEventListener('submit',handleLogin);
+
+async function sendPasswordReset(){
+ if(!sb)return toast('The secure sign-in service could not load.');
+ const email=prompt('Enter the email address for your StaffCheck account:');
+ if(!email)return;
+ try{
+  const {error}=await sb.auth.resetPasswordForEmail(email.trim().toLowerCase(),{redirectTo:window.location.href});
+  if(error)throw error;
+  toast('Password reset instructions sent. Check your email.');
+ }catch(error){console.error(error);toast(error.message||'Could not send password reset email.');}
+}
+if(sb){
+ sb.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT'){
+   cloudUser=null;cloudBusinessId=null;cloudReady=false;current=null;
+   $('app').classList.add('hidden');$('auth').classList.remove('hidden');showLogin();
+  }
+  if(event==='PASSWORD_RECOVERY'){
+   setTimeout(async()=>{
+    const password=prompt('Enter your new StaffCheck password (at least 8 characters):');
+    if(!password||password.length<8){toast('Password was not changed. Request another reset link to try again.');return;}
+    const {error}=await sb.auth.updateUser({password});
+    if(error){toast(error.message||'Could not update password.');return;}
+    toast('Password updated successfully.');
+    if(session?.user){try{await openCloudWorkspace(session.user);}catch(err){toast(err.message||'Please sign in again.');}}
+   },0);
+  }
+ });
+}
+async function initCloud(){
+ if(!sb){showAuthNotice('Could not load Supabase authentication. Check your connection and refresh this page.');return;}
+ try{
+  const {data,error}=await sb.auth.getSession();if(error)throw error;
+  if(data.session?.user){await openCloudWorkspace(data.session.user);return;}
+ }catch(error){console.error(error);showAuthNotice('Could not restore your secure session: '+(error.message||'unknown error')+'. Please sign in again.');}
+ if(accounts.length||storageProblem)showLogin();else showRegister();
+}
+async function logout(){
+ if(!sb)return;
+ const {error}=await sb.auth.signOut();
+ if(error){toast('Sign-out failed: '+error.message);return;}
+ current=null;cloudUser=null;cloudBusinessId=null;cloudReady=false;
+ $('app').classList.add('hidden');$('auth').classList.remove('hidden');$('loginEmail').value='';$('loginPassword').value='';showLogin();
+}
+function snapshotForBackup(){
+ const copy=cleanWorkspace(current);
+ copy.backupCreatedAt=new Date().toISOString();
+ return copy;
+}
+function downloadWorkspaceBackup(){
+ if(!current)return;
+ const blob=new Blob([JSON.stringify(snapshotForBackup(),null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');
+ a.href=url;a.download='staffcheck-backup-'+(current.business||'workspace').replace(/[^a-z0-9_-]/gi,'-')+'.json';
+ document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);toast('Workspace backup downloaded.');
+}
+function save(){
+ if(!current)return false;
+ saveLocalRecoveryCopy();
+ scheduleCloudSave();
+ return true;
+}
+function deleteWorkspace(){
+ toast('Workspace deletion is disabled here to protect your cloud data. Contact the administrator to manage account deletion.');
+}
 const pages=[['dashboard','▦','Overview'],['employees','♙','Employees'],['departments','▤','Departments'],['tasks','☷','Tasks'],['projects','▣','Projects'],['checklists','☑','Checklists'],['attendance','◷','Attendance'],['utilisation','◴','Utilisation'],['performance','◉','Performance'],['reports','▥','Reports'],['settings','⚙','Business settings']];function nav(){const html=pages.map(([id,ic,label])=>`<button class="navbtn ${page===id?'active':''}" onclick="go('${id}')"><span>${ic}</span>${label}</button>`).join('');$('sideNav').innerHTML=html;$('mobileNav').innerHTML=pages.map(([id,ic,label])=>`<button class="${page===id?'active':''}" onclick="go('${id}')"><b>${ic}</b>${label}</button>`).join('')}
 function go(p){page=p;render()}function head(title,desc,button=''){return `<div class="pagehead"><div><h1>${title}</h1><p>${desc}</p></div>${button}</div>`}function empty(title,desc,button=''){return `<div class="empty"><b>${title}</b>${desc}${button?`<div style="margin-top:14px">${button}</div>`:''}</div>`}function stat(label,note,value){return `<div class="stat"><small>${label}</small><strong>${value}</strong><small>${note}</small></div>`}function actionButtons(type,id){return `<div class="actions"><button class="btn small" onclick="editRecord('${type}','${id}')">Edit</button><button class="btn small danger" onclick="deleteRecord('${type}','${id}')">Delete</button></div>`}
 function dashboard(){const done=current.tasks.filter(t=>t.status==='Completed').length;return head(`Welcome, ${safe(current.name.split(' ')[0])}`,`Your ${safe(current.business)} workspace is ready. Add your first records to get started.`)+`<div class="stats">${stat('Employees','People in your workspace',current.employees.length)}${stat('Tasks','All assigned work',current.tasks.length)}${stat('Completed','Tasks marked complete',done)}${stat('Departments','Your business structure',current.departments.length)}</div><div class="grid"><section class="card"><h3>Get started</h3>${empty('Your workspace is empty','Start by adding departments and employees, then create tasks.',`<button class="btn primary" onclick="go('employees')">＋ Add your first employee</button> <button class="btn" onclick="go('departments')">Add department</button>`)}</section><section class="card"><h3>Recent tasks</h3>${current.tasks.length?taskTable(current.tasks.slice(-5).reverse()):empty('No tasks yet','Tasks you create will appear here.',`<button class="btn primary" onclick="openForm('tasks')">＋ Create task</button>`)}</section></div>`}
 function hoursBetween(t){return t.startedAt&&t.completedAt?Math.max(0,(new Date(t.completedAt)-new Date(t.startedAt))/3600000):0}function fmtHours(h){return h?h.toFixed(2)+' h':'—'}function taskTable(list){return `<div class="tablewrap"><table><thead><tr><th>TASK</th><th>ASSIGNEE</th><th>TARGET</th><th>ACTUAL</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>${list.map(t=>`<tr><td>${safe(t.title)}</td><td>${safe(current.employees.find(e=>e.id===t.employee)?.name||'Unassigned')}</td><td>${t.targetHours?fmtHours(Number(t.targetHours)):'—'}</td><td>${fmtHours(hoursBetween(t))}</td><td><span class="pill ${t.status==='Completed'?'green':''}">${safe(t.status)}</span></td><td><div class="actions">${t.status!=='Completed'&&!t.startedAt?`<button class="btn small primary" onclick="startTask('${t.id}')">Start</button>`:''}${t.startedAt&&t.status!=='Completed'?`<button class="btn small primary" onclick="completeTask('${t.id}')">Complete</button>`:''}${actionButtons('tasks',t.id)}</div></td></tr>`).join('')}</tbody></table></div>`}function startTask(id){const t=current.tasks.find(x=>x.id===id);if(!t)return;t.startedAt=new Date().toISOString();t.status='In progress';save();render();toast('Task timer started.')}function completeTask(id){const t=current.tasks.find(x=>x.id===id);if(!t)return;if(!t.startedAt)t.startedAt=new Date().toISOString();t.completedAt=new Date().toISOString();t.status='Completed';save();render();toast('Task completed and actual time recorded.')}
 function listing(type,title,desc,fields){const arr=current[type];const btn=`<button class="btn primary" onclick="openForm('${type}')">＋ Add ${title.toLowerCase().replace(/s$/,'')}</button>`;let body;if(!arr.length)body=empty(`No ${title.toLowerCase()} yet`,`Your ${title.toLowerCase()} will appear here when you add them.`,btn);else if(type==='tasks')body=taskTable([...arr].reverse());else body=`<div class="tablewrap"><table><thead><tr>${fields.map(f=>`<th>${f.label.toUpperCase()}</th>`).join('')}<th></th></tr></thead><tbody>${[...arr].reverse().map(o=>`<tr>${fields.map(f=>`<td>${safe(f.value(o))}</td>`).join('')}<td>${actionButtons(type,o.id)}</td></tr>`).join('')}</tbody></table></div>`;return head(title,desc,btn)+`<section class="card">${body}</section>`}
-function render(){if(!current)return;nav();let html='';if(page==='dashboard')html=dashboard();if(page==='employees')html=listing('employees','Employees','Add and manage the people in your business.',[{label:'Name',value:o=>o.name},{label:'Email',value:o=>o.email||'—'},{label:'Role',value:o=>o.role},{label:'Department',value:o=>o.department||'—'},{label:'Status',value:o=>o.status}]);if(page==='departments')html=listing('departments','Departments','Create the departments used in your workspace.',[{label:'Department',value:o=>o.name},{label:'Description',value:o=>o.description||'—'}]);if(page==='tasks')html=listing('tasks','Tasks & assignments','Start and complete tasks to record actual time against each target.',[]);if(page==='projects')html=listing('projects','Projects','Manage project deadlines, team assignments and resource allocations.',[{label:'Project',value:o=>o.name},{label:'Deadline',value:o=>o.deadline||'—'},{label:'Team',value:o=>(o.team||[]).map(id=>current.employees.find(e=>e.id===id)?.name||'').filter(Boolean).join(', ')},{label:'Allocated hours',value:o=>Object.values(o.allocations||{}).reduce((n,v)=>n+Number(v||0),0)+' h'},{label:'Status',value:o=>o.status||'Active'}]);if(page==='utilisation')html=utilisationPage();if(page==='performance')html=performancePage();if(page==='checklists')html=listing('checklists','Checklist templates','Create reusable checklists for recurring work.',[{label:'Name',value:o=>o.name},{label:'Frequency',value:o=>o.frequency},{label:'Items',value:o=>o.items.length}]);if(page==='attendance')html=listing('attendance','Attendance','Keep attendance records for your team.',[{label:'Employee',value:o=>current.employees.find(e=>e.id===o.employee)?.name||'Unknown'},{label:'Date',value:o=>o.date},{label:'Clock in',value:o=>o.clockIn||'—'},{label:'Clock out',value:o=>o.clockOut||'—'},{label:'Status',value:o=>o.status}]);if(page==='reports')html=reportsPage();if(page==='settings')html=head('Business settings','Manage your workspace details.')+`<section class="card"><form onsubmit="saveSettings(event)"><div class="form-group"><label>BUSINESS NAME</label><input class="field" id="settingBusiness" value="${safe(current.business)}" required></div><div class="form-group"><label>ADMINISTRATOR NAME</label><input class="field" value="${safe(current.name)}" disabled></div><div class="form-group"><label>ACCOUNT EMAIL</label><input class="field" value="${safe(current.email)}" disabled></div><button class="btn primary">Save business details</button></form><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><button class="btn danger" onclick="deleteWorkspace()">Delete this workspace and its local data</button></section>`;$('main').innerHTML=html}
+function render(){if(!current)return;nav();let html='';if(page==='dashboard')html=dashboard();if(page==='employees')html=listing('employees','Employees','Add and manage the people in your business.',[{label:'Name',value:o=>o.name},{label:'Email',value:o=>o.email||'—'},{label:'Role',value:o=>o.role},{label:'Department',value:o=>o.department||'—'},{label:'Status',value:o=>o.status}]);if(page==='departments')html=listing('departments','Departments','Create the departments used in your workspace.',[{label:'Department',value:o=>o.name},{label:'Description',value:o=>o.description||'—'}]);if(page==='tasks')html=listing('tasks','Tasks & assignments','Start and complete tasks to record actual time against each target.',[]);if(page==='projects')html=listing('projects','Projects','Manage project deadlines, team assignments and resource allocations.',[{label:'Project',value:o=>o.name},{label:'Deadline',value:o=>o.deadline||'—'},{label:'Team',value:o=>(o.team||[]).map(id=>current.employees.find(e=>e.id===id)?.name||'').filter(Boolean).join(', ')},{label:'Allocated hours',value:o=>Object.values(o.allocations||{}).reduce((n,v)=>n+Number(v||0),0)+' h'},{label:'Status',value:o=>o.status||'Active'}]);if(page==='utilisation')html=utilisationPage();if(page==='performance')html=performancePage();if(page==='checklists')html=listing('checklists','Checklist templates','Create reusable checklists for recurring work.',[{label:'Name',value:o=>o.name},{label:'Frequency',value:o=>o.frequency},{label:'Items',value:o=>o.items.length}]);if(page==='attendance')html=listing('attendance','Attendance','Keep attendance records for your team.',[{label:'Employee',value:o=>current.employees.find(e=>e.id===o.employee)?.name||'Unknown'},{label:'Date',value:o=>o.date},{label:'Clock in',value:o=>o.clockIn||'—'},{label:'Clock out',value:o=>o.clockOut||'—'},{label:'Status',value:o=>o.status}]);if(page==='reports')html=reportsPage();if(page==='settings')html=head('Business settings','Manage your workspace details.')+`<section class="card"><form onsubmit="saveSettings(event)"><div class="form-group"><label>BUSINESS NAME</label><input class="field" id="settingBusiness" value="${safe(current.business)}" required></div><div class="form-group"><label>ADMINISTRATOR NAME</label><input class="field" value="${safe(current.name)}" disabled></div><div class="form-group"><label>ACCOUNT EMAIL</label><input class="field" value="${safe(current.email)}" disabled></div><button class="btn primary">Save business details</button></form><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><button class="btn dark" onclick="downloadWorkspaceBackup()">Download full workspace backup</button><p class="muted" style="margin-top:10px">Cloud workspace data is saved to Supabase. The downloadable backup is an additional recovery copy.</p></section>`;$('main').innerHTML=html}
 function saveSettings(e){e.preventDefault();current.business=$('settingBusiness').value.trim();save();$('sideBusiness').textContent=current.business;render();toast('Business details saved.')}
 function csvCell(v){const s=String(v??'');return '"'+s.replace(/"/g,'""')+'"'}
 function downloadCSV(filename,headers,rows){const csv=[headers,...rows].map(row=>row.map(csvCell).join(',')).join('\\r\\n');const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);toast('Report downloaded.')}
@@ -59,5 +280,5 @@ function openForm(type,obj=null){const cfg={employees:{title:'Employee',fields:[
 function closeModal(){$('modalRoot').innerHTML=''}function editRecord(type,id){const obj=current[type].find(x=>x.id===id);if(obj)openForm(type,obj)}function deleteRecord(type,id){if(!confirm('Delete this record? This cannot be undone.'))return;current[type]=current[type].filter(x=>x.id!==id);if(type==='employees'){current.tasks=current.tasks.filter(t=>t.employee!==id);current.attendance=current.attendance.filter(a=>a.employee!==id)}save();render();toast('Record deleted.')}
 function deleteWorkspace(){if(!confirm('Permanently delete this workspace and all its data from this browser?'))return;accounts=accounts.filter(a=>a.id!==current.id);persist();logout();showRegister();toast('Workspace deleted.')}
 function toast(s){$('toastRoot').innerHTML=`<div class="toast">${safe(s)}</div>`;setTimeout(()=>$('toastRoot').innerHTML='',2600)}
-load();const savedProfile=localStorage.getItem(SESSION_KEY);if(savedProfile&&accounts.some(a=>a.id===savedProfile)){enter(savedProfile)}else if(accounts.length||storageProblem)showLogin();else showRegister();if(storageProblem)toast(storageProblem);if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+load();if(accounts.length||storageProblem)showLogin();else showRegister();if(storageProblem)showAuthNotice(storageProblem);initCloud();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>

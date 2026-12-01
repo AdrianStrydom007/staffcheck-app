@@ -166,6 +166,11 @@ async function openCloudWorkspace(user){
  $('sideBusiness').textContent=current.business;
  $('sideOwner').textContent='Workspace administrator';
  saveLocalRecoveryCopy();
+ const oldLocalProfile=legacyWorkspaceFor(user.email);
+ if(oldLocalProfile&&oldLocalProfile.password){
+  delete oldLocalProfile.password;
+  persist();
+ }
  setSaveState('Saved to cloud','ok');
  page='dashboard';render();
 }

@@ -607,6 +607,7 @@ function createStocktake(){
 }
 function activeStocktake(){return current.stocktakes.find(s=>s.id===activeStocktakeId&&s.status==='Counting')||current.stocktakes.find(s=>s.status==='Counting')||null;}
 function openStockCountForm(stockItemId=''){
+ if(employeeMode)return toast('Management access required.');
  const session=activeStocktake();if(!session)return toast('Start a stocktake before entering counts.');
  const selected=stockItemId||'',item=selected?current.stockItems.find(x=>x.id===selected):null,prior=session.counts.find(x=>x.stockItemId===selected);
  $('modalRoot').innerHTML='<div class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modalhead"><h2>Record physical count</h2><button class="btn small" onclick="closeModal()">✕</button></div><form id="stockCountForm"><div class="form-group"><label>STOCK ITEM</label><select id="countStockItem" class="field" required><option value="">Select item</option>'+current.stockItems.map(x=>'<option value="'+x.id+'" '+(x.id===selected?'selected':'')+'>'+safe(x.name)+' · '+safe(x.stockCode)+'</option>').join('')+'</select></div><div id="stockCountOnHand" class="notice" style="margin-bottom:10px">'+(item?'System balance: '+safe(stockUnit(item,item.quantity)):'Select a stock item to view its balance.')+'</div><div class="form-group"><label>COUNTED QUANTITY</label><input id="countedQty" class="field" type="number" min="0" step="0.001" value="'+safe(prior?.countedQty??'')+'" required></div><div class="form-group"><label>COUNT NOTE</label><textarea id="countNote" class="field" rows="2">'+safe(prior?.note||'')+'</textarea></div><div class="modalfoot"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn primary">Save count</button></div></form></div></div>';
@@ -623,6 +624,7 @@ function stocktakeCountTable(session){
  return '<div class="tablewrap"><table><thead><tr><th>ITEM</th><th>SYSTEM QTY AT COUNT</th><th>COUNTED QTY</th><th>VARIANCE</th><th>COUNT NOTE</th></tr></thead><tbody>'+session.counts.map(line=>{const x=current.stockItems.find(i=>i.id===line.stockItemId),unit=x||{unit:'pcs'};return '<tr><td><b>'+safe(x?.name||'Removed item')+'</b><div class="asset-code">'+safe(x?.stockCode||'')+'</div></td><td>'+safe(stockUnit(unit,line.systemQty))+'</td><td>'+safe(stockUnit(unit,line.countedQty))+'</td><td><b>'+(Number(line.variance)>0?'+':'')+safe(stockUnit(unit,line.variance))+'</b></td><td>'+safe(line.note||'—')+'</td></tr>';}).join('')+'</tbody></table></div>';
 }
 function submitStocktake(id){
+ if(employeeMode)return toast('Management access required.');
  const session=current.stocktakes.find(s=>s.id===id&&s.status==='Counting');if(!session)return;
  if(!session.counts.length)return toast('Record at least one stock item count before submitting.');
  if(!confirm('Submit this stocktake for manager approval? Approved variances will be applied to inventory balances.'))return;

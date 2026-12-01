@@ -123,7 +123,7 @@ function completeMaintenance(planId,scheduledDate){
 function maintenancePage(){
  if(!managerOnly())return '';
  const start=new Date(nowDate().getFullYear(),nowDate().getMonth(),1,12),end=dateRangeEnd(),events=maintenanceOccurrences(start,end);
- const today=dateKey(nowDate()),oldestPlan=current.maintenancePlans.filter(p=>p.startDate&&p.status!=='Paused').map(p=>p.startDate).sort()[0],overdueEvents=maintenanceOccurrences(oldestPlan?fromKey(oldestPlan):nowDate(),nowDate()).filter(e=>e.date<today),next30=events.filter(e=>e.date>=today&&e.date<=dateKey(addDays(nowDate(),30)));
+ const today=dateKey(nowDate()),futureEvents=events.filter(e=>e.date>=today),oldestPlan=current.maintenancePlans.filter(p=>p.startDate&&p.status!=='Paused').map(p=>p.startDate).sort()[0],overdueEvents=maintenanceOccurrences(oldestPlan?fromKey(oldestPlan):nowDate(),nowDate()).filter(e=>e.date<today),next30=events.filter(e=>e.date>=today&&e.date<=dateKey(addDays(nowDate(),30)));
  const monthCards=[];
  for(let i=0;i<12;i++){
   const m=addMonths(start,i),key=m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0'),list=events.filter(e=>e.date.slice(0,7)===key);

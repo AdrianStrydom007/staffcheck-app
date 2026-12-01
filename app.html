@@ -187,8 +187,8 @@ async function handleRegistration(e){
    toast('Your secure cloud workspace is ready.');
   }else{
    showLogin();$('loginEmail').value=email;
-   showAuthNotice('Account created. Check your inbox and confirm your email address, then return here and sign in. Your workspace will be created after confirmation.');
-   toast('Check your email to confirm your account.');
+   showAuthNotice('StaffCheck did not receive an active sign-in session. Email confirmation is still enabled in Supabase. The administrator must switch off Confirm email in Authentication → Providers → Email, then remove this unconfirmed test account from Authentication → Users and register again.');
+   toast('Email confirmation is still enabled in Supabase. See the message above.');
   }
  }catch(error){console.error(error);toast(error.message||'Account creation failed.');}
  finally{button.disabled=false;button.textContent='Create my workspace';}

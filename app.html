@@ -543,11 +543,11 @@ function getTaskMetrics(tasks){
  const avgActual=timed.length?timed.reduce((n,t)=>n+hoursBetween(t),0)/timed.length:0,targeted=timed.filter(t=>Number(t.targetHours)>0),met=targeted.filter(t=>hoursBetween(t)<=Number(t.targetHours)).length;
  return {total:tasks.length,completed:completed.length,overdue:overdue.length,rate:tasks.length?completed.length/tasks.length*100:0,timed:timed.length,avgActual,targeted:targeted.length,targetMetRate:targeted.length?met/targeted.length*100:null};
 }
-function thirtyDayTrend(nowCount,priorCount){const d=nowCount-priorCount;return d>0?{text:'↑ '+d+' vs prior 30d',className:'up'}:d<0?{text:'↓ '+Math.abs(d)+' vs prior 30d',className:'down'}:{text:'→ No change',className:'flat'};}
+function thirtyDayTrend(nowCount,priorCount,directionIsGood=true){const d=nowCount-priorCount;return d>0?{text:'↑ '+d+' vs prior 30d',className:directionIsGood?'up':'down'}:d<0?{text:'↓ '+Math.abs(d)+' vs prior 30d',className:directionIsGood?'down':'up'}:{text:'→ No change',className:'flat'};}
 function recentCompleted(tasks,from,to){return tasks.filter(t=>t.status==='Completed'&&t.completedAt&&new Date(t.completedAt)>=from&&new Date(t.completedAt)<to).length;}
 function barChart(rows,label,value,formatter=(v)=>String(v),emptyText='No records to chart'){
  if(!rows.length)return '<div class="analytics-trend-empty">'+safe(emptyText)+'</div>';
- const max=Math.max(1,...rows.map(value));
+ const max=Math.max(100,...rows.map(value));
  return '<div class="analytics-bars">'+rows.slice(0,10).map(row=>{const v=Number(value(row))||0,pct=Math.max(0,Math.min(100,v/max*100));return '<div class="analytics-bar-row"><div class="analytics-bar-label" title="'+safe(label(row))+'">'+safe(label(row))+'</div><div class="analytics-bar-track"><div class="analytics-bar-fill" style="width:'+pct.toFixed(1)+'%"></div></div><div class="analytics-bar-value">'+safe(formatter(v))+'</div></div>';}).join('')+'</div>';
 }
 function weeklyTrendChart(){
@@ -566,7 +566,7 @@ function assetAnalytics(){
  const rows=current.assets.map(asset=>{
   const tasks=current.tasks.filter(t=>t.assetId===asset.id),issues=current.issues.filter(i=>i.assetId===asset.id),m=getTaskMetrics(tasks);
   const recent=issues.filter(i=>i.createdAt&&new Date(i.createdAt)>=from30).length,previous=issues.filter(i=>i.createdAt&&new Date(i.createdAt)>=from60&&new Date(i.createdAt)<from30).length;
-  return {asset,tasks,issues,m,openIssues:issues.filter(i=>i.status!=='Resolved').length,tracked:tasks.reduce((n,t)=>n+hoursBetween(t),0),trend:thirtyDayTrend(recent,previous)};
+  return {asset,tasks,issues,m,openIssues:issues.filter(i=>i.status!=='Resolved').length,tracked:tasks.reduce((n,t)=>n+hoursBetween(t),0),trend:thirtyDayTrend(recent,previous,false)};
  }).sort((a,b)=>b.m.completed-a.m.completed||b.openIssues-a.openIssues);
  const totalTasks=current.tasks.filter(t=>t.assetId).length,completed=rows.reduce((n,r)=>n+r.m.completed,0),openIssues=rows.reduce((n,r)=>n+r.openIssues,0),tracked=rows.reduce((n,r)=>n+r.tracked,0);
  const bars=barChart(rows,r=>r.asset.name,r=>r.m.rate,v=>v.toFixed(0)+'%','Add assets and link tasks to them to see performance.');

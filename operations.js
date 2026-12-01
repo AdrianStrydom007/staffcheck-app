@@ -141,7 +141,7 @@ function maintenancePage(){
  const history=[...current.maintenanceLogs].sort((a,b)=>String(b.completedDate).localeCompare(String(a.completedDate))).slice(0,30);
  const historyRows=history.length?'<div class="tablewrap"><table><thead><tr><th>COMPLETED</th><th>MAINTENANCE</th><th>RESULT</th><th>DOWNTIME</th><th>ACTUAL COST</th><th>FINDINGS</th></tr></thead><tbody>'+history.map(l=>{const p=current.maintenancePlans.find(x=>x.id===l.planId);return '<tr><td>'+dateText(l.completedDate)+'</td><td>'+esc(p?.title||'Deleted plan')+'</td><td>'+esc(l.result||'Completed')+'</td><td>'+esc(l.downtimeHours||0)+' h</td><td>'+money(l.actualCost)+'</td><td>'+esc(l.notes||'—')+'</td></tr>';}).join('')+'</tbody></table></div>':tableEmpty('No maintenance history','Completed services and inspections will be recorded here.');
  return '<div class="pagehead"><div><h1>Maintenance planning</h1><p>Plan the year ahead, schedule preventative maintenance and record completed work against your assets.</p></div><div class="asset-toolbar"><button class="btn dark" onclick="exportMaintenanceCSV()">Export CSV</button><button class="btn primary" onclick="openMaintenancePlanForm()">＋ Add maintenance plan</button></div></div>'+
- '<div class="stats">'+metric('Active plans',current.maintenancePlans.filter(p=>p.status!=='Paused').length,'Recurring and one-off plans')+metric('Scheduled next 12 months',events.length,'Planned maintenance occurrences')+metric('Overdue',overdue.length,'Uncompleted due occurrences')+metric('Due in next 30 days',next30.length,'Upcoming work')+'</div>'+
+ '<div class="stats">'+metric('Active plans',current.maintenancePlans.filter(p=>p.status!=='Paused').length,'Recurring and one-off plans')+metric('Scheduled next 12 months',futureEvents.length,'Planned maintenance occurrences')+metric('Overdue',overdue.length,'Uncompleted due occurrences')+metric('Due in next 30 days',next30.length,'Upcoming work')+'</div>'+
  '<section class="card"><h3>12-month maintenance calendar</h3><p class="muted" style="margin-top:-7px">The calendar expands recurring plans into scheduled occurrences for the next 12 months.</p><div class="ops-months">'+monthCards.join('')+'</div></section>'+
  '<section class="card" style="margin-top:16px"><h3>Upcoming maintenance and work orders</h3>'+upcomingRows+'</section>'+
  '<section class="card" style="margin-top:16px"><h3>Maintenance plan register</h3>'+planRows+'</section>'+
@@ -186,15 +186,15 @@ function openProductionOrderForm(id){
  '<div class="two">'+field('Unit','poUnit',o?.unit||'units','text',false)+field('Planned production hours','poHours',o?.plannedHours??8,'number',true,'min="0.1" step="0.1"')+'</div>'+
  '<div class="two">'+field('Order received date','poReceived',o?.receivedDate||dateKey(nowDate()),'date',true)+field('Preparation / material lead time (calendar days)','poLead',o?.materialLeadDays??0,'number',false,'min="0" step="1"')+'</div>'+
  '<div class="two">'+field('Required delivery date','poDue',o?.dueDate||dateKey(addDays(nowDate(),14)),'date',true)+field('Preferred production start (optional)','poStart',o?.requestedStartDate||'','date',false)+'</div>'+
- '<div class="two">'+selectField('Production line','poLine',lineOpts,o?.lineId||'')+selectField('Priority','poPriority',['Low','Normal','High','Urgent'].map(x=>({value:x,label:x})),o?.priority||'Normal')+'</div>'+
- '<div class="two">'+selectField('Order status',['Planned','Released','In progress','On hold','Completed','Cancelled'].map(x=>({value:x,label:x})),o?.status||'Planned')+ '<div class="form-group"><label>PLANNING BASIS</label><div class="notice">The schedule waits until the material/preparation lead time has elapsed, then allocates the planned production hours against the selected line capacity.</div></div></div>'+
+ '<div class="two">'+selectField('Production line','poLine',lineOpts,o?.autoAssign?'':(o?.lineId||''))+selectField('Priority','poPriority',['Low','Normal','High','Urgent'].map(x=>({value:x,label:x})),o?.priority||'Normal')+'</div>'+
+ '<div class="two">'+selectField('Order status','poStatus',['Planned','Released','In progress','On hold','Completed','Cancelled'].map(x=>({value:x,label:x})),o?.status||'Planned')+ '<div class="form-group"><label>PLANNING BASIS</label><div class="notice">The schedule waits until the material/preparation lead time has elapsed, then allocates the planned production hours against the selected line capacity.</div></div></div>'+
  textArea('Order specifications / production notes','poNotes',o?.notes||'',4)+
  '<div class="modalfoot"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn primary">Save production order</button></div></form>';
  modal(o?'Edit production order':'Add production order',body,'productionOrderForm');
  $('productionOrderForm').onsubmit=e=>{
   e.preventDefault();const due=$('poDue').value,received=$('poReceived').value,requested=$('poStart').value;
   if(due<received)return toast('Required delivery date cannot be before the order received date.');
-  const rec={id:o?.id||uid(),orderRef:$('poRef').value.trim(),customer:$('poCustomer').value.trim(),product:$('poProduct').value.trim(),quantity:Number($('poQty').value),unit:$('poUnit').value.trim()||'units',plannedHours:Number($('poHours').value),receivedDate:received,materialLeadDays:Math.max(0,Number($('poLead').value)||0),dueDate:due,requestedStartDate:requested,lineId:$('poLine').value,priority:$('poPriority').value,status:$('poStatus').value,notes:$('poNotes').value.trim(),createdAt:o?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+  const rec={id:o?.id||uid(),orderRef:$('poRef').value.trim(),customer:$('poCustomer').value.trim(),product:$('poProduct').value.trim(),quantity:Number($('poQty').value),unit:$('poUnit').value.trim()||'units',plannedHours:Number($('poHours').value),receivedDate:received,materialLeadDays:Math.max(0,Number($('poLead').value)||0),dueDate:due,requestedStartDate:requested,lineId:$('poLine').value,autoAssign:!$('poLine').value,priority:$('poPriority').value,status:$('poStatus').value,notes:$('poNotes').value.trim(),createdAt:o?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
   if(rec.quantity<=0||rec.plannedHours<=0)return toast('Quantity and planned production hours must be greater than zero.');
   if(o)Object.assign(o,rec);else current.productionOrders.push(rec);
   save();closeModal();balanceProductionSchedule(false);render();toast('Production order saved and schedule recalculated.');
@@ -228,7 +228,7 @@ function buildProductionSchedule(){
   return da.localeCompare(db)||(pr[a.priority]??2)-(pr[b.priority]??2)||String(a.createdAt||'').localeCompare(String(b.createdAt||''));
  });
  orders.forEach(o=>{
-  const candidates=o.lineId?lines.filter(l=>l.id===o.lineId):lines;
+  const candidates=o.autoAssign?lines:(o.lineId?lines.filter(l=>l.id===o.lineId):lines);
   let best=null;
   candidates.forEach(line=>{
    const state=loads[line.id];if(!state)return;
@@ -274,7 +274,7 @@ function deleteProductionOrder(id){
 }
 function productionPage(){
  if(!managerOnly())return '';
- const sched=buildProductionSchedule(),orders=sched.result,active=orders.length,late=orders.filter(x=>x.line&&productionStatus(x.order,x.line,x.plan)!=='On schedule').length;
+ const sched=buildProductionSchedule(),orders=sched.result,active=orders.length,late=orders.filter(x=>productionStatus(x.order,x.line,x.plan)!=='On schedule').length;
  const due7=current.productionOrders.filter(o=>!['Completed','Cancelled'].includes(o.status)&&o.dueDate<=dateKey(addDays(nowDate(),7))).length;
  const totalHours=orders.reduce((n,x)=>n+(Number(x.order.plannedHours)||0),0);
  const lineCards=sched.lines.length?sched.lines.map(l=>{

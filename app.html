@@ -347,8 +347,8 @@ function nav(){const visible=employeeMode?employeePages:pages;const html=visible
 function go(p){if(employeeMode&&!employeePages.some(x=>x[0]===p)){toast('This function is available to management only.');return;}if(!employeeMode&&employeePages.some(x=>x[0]===p)){toast('Switch to an employee profile to access this page.');return;}page=p;render();}function head(title,desc,button=''){return `<div class="pagehead"><div><h1>${title}</h1><p>${desc}</p></div>${button}</div>`}function empty(title,desc,button=''){return `<div class="empty"><b>${title}</b>${desc}${button?`<div style="margin-top:14px">${button}</div>`:''}</div>`}function stat(label,note,value){return `<div class="stat"><small>${label}</small><strong>${value}</strong><small>${note}</small></div>`}function actionButtons(type,id){return `<div class="actions"><button class="btn small" onclick="editRecord('${type}','${id}')">Edit</button><button class="btn small danger" onclick="deleteRecord('${type}','${id}')">Delete</button></div>`}
 
 function generateEmployeeAccessCode(){
- const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let out='EMP-';
- for(let i=0;i<6;i++)out+=chars[Math.floor(Math.random()*chars.length)];
+ const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let out='',attempt=0;
+ do{out='EMP-';for(let i=0;i<6;i++)out+=chars[Math.floor(Math.random()*chars.length)];attempt++;}while(current.employees.some(e=>String(e.accessCode||'').toUpperCase()===out)&&attempt<20);
  return out;
 }
 function bytesToHex(bytes){return Array.from(bytes).map(b=>b.toString(16).padStart(2,'0')).join('');}
@@ -395,7 +395,7 @@ function openManagerAccess(){
 }
 function employeePortalPage(){
  const employee=current.employees.find(e=>e.id===activeEmployeeId);
- if(!employee||employee.status==='Inactive'){employeeMode=false;activeEmployeeId=null;if(employeeModeStorageKey())localStorage.removeItem(employeeModeStorageKey());return head('Employee profile unavailable','Please contact your manager.');}
+ if(!employee||employee.status==='Inactive'){return head('Employee profile unavailable','Please use Manager access to unlock the management workspace or contact your manager.');}
  if(page==='mytasks'){
   const tasks=current.tasks.filter(t=>t.employee===employee.id);
   const rows=tasks.map(t=>{

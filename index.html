@@ -16,5 +16,5 @@
 </head>
 <body><div class="load"><div class="mark">S</div><strong>StaffCheck</strong><p class="muted" id="status">Loading your workspace…</p></div>
 <script>
-(async()=>{try{const r=await fetch('./app.html?release=6',{cache:'no-store'});if(!r.ok)throw new Error('App file unavailable ('+r.status+')');const html=await r.text();document.open();document.write(html);document.close();}catch(e){document.getElementById('status').textContent='Could not load StaffCheck. Please check your internet connection and refresh.';console.error(e);}})();
+(async()=>{try{const r=await fetch('./app.html?release=7',{cache:'no-store'});if(!r.ok)throw new Error('App file unavailable ('+r.status+')');const html=await r.text();document.open();document.write(html);document.close();}catch(e){document.getElementById('status').textContent='Could not load StaffCheck. Please check your internet connection and refresh.';console.error(e);}})();
 </script></body></html>

@@ -375,7 +375,36 @@ function deleteWorkspace(){
 const pages=[['dashboard','▦','Overview'],['employees','♙','Employees'],['departments','▤','Departments'],['tasks','☷','Tasks'],['assets','▧','Assets'],['stock','▣','Stock management'],['stocktakes','▤','Stocktaking'],['maintenance','⚙','Maintenance planning'],['production','▥','Production planning'],['issues','⚑','Issues'],['approvals','✓','Approvals'],['projects','▣','Projects'],['checklists','☑','Checklists'],['attendance','◷','Attendance'],['utilisation','◴','Utilisation'],['performance','◉','Performance'],['analytics','▥','Analytics'],['reports','▥','Reports'],['settings','⚙','Business settings']];
 const employeePages=[['mytasks','☷','My tasks'],['scanassets','▦','Scan asset'],['mysubmissions','◷','My submissions']];
 function syncAccessModeControls(){const emp=$('employeeAccessBtn'),mgr=$('managerAccessBtn'),out=$('signOutBtn');if(emp)emp.classList.toggle('hidden',employeeMode);if(mgr)mgr.classList.toggle('hidden',!employeeMode);if(out)out.classList.toggle('hidden',employeeMode);if($('sideOwner'))$('sideOwner').textContent=employeeMode?'Employee profile':'Workspace administrator';const n=employeeMode?(current.employees.find(e=>e.id===activeEmployeeId)?.name||'Employee'):current.name;if($('userLabel'))$('userLabel').textContent=n;if($('userInitials'))$('userInitials').textContent=initials(n);}
-function nav(){const visible=employeeMode?employeePages:pages;const html=visible.map(([id,ic,label])=>'<button class="navbtn '+(page===id?'active':'')+'" onclick="go(\''+id+'\')"><span>'+ic+'</span>'+label+'</button>').join('');$('sideNav').innerHTML=html;$('mobileNav').innerHTML=visible.map(([id,ic,label])=>'<button class="'+(page===id?'active':'')+'" onclick="go(\''+id+'\')"><b>'+ic+'</b>'+label+'</button>').join('');}
+function openStaffCheckOperationalPage(p){
+ if(employeeMode){toast('Management access required.');return;}
+ if(p!=='maintenance'&&p!=='production'){go(p);return;}
+ page=p;syncAccessModeControls();nav();
+ const main=$('main');
+ try{
+  const fn=p==='maintenance'?window.staffCheckMaintenancePage:window.staffCheckProductionPage;
+  if(typeof fn!=='function'){
+   main.innerHTML='<section class="card"><h3>'+ (p==='maintenance'?'Maintenance planning':'Production planning') +' could not load</h3><p class="muted">The planning module is not available in this page session. Refresh StaffCheck and try again.</p></section>';
+   return;
+  }
+  const html=fn();
+  main.innerHTML=html||'<section class="card"><h3>Nothing to display</h3><p class="muted">The planning module returned an empty page. Refresh and try again.</p></section>';
+ }catch(error){
+  console.error('StaffCheck operational navigation failed:',error);
+  main.innerHTML='<section class="card"><h3>Planning page error</h3><p class="muted">'+safe(error?.message||'Unexpected error')+'</p></section>';
+ }
+}
+function nav(){
+ const visible=employeeMode?employeePages:pages;
+ const side=visible.map(([id,ic,label])=>{
+  const handler=(id==='maintenance'||id==='production')?'openStaffCheckOperationalPage':'go';
+  return '<button class="navbtn '+(page===id?'active':'')+'" onclick="'+handler+'(\''+id+'\')"><span>'+ic+'</span>'+label+'</button>';
+ }).join('');
+ const mobile=visible.map(([id,ic,label])=>{
+  const handler=(id==='maintenance'||id==='production')?'openStaffCheckOperationalPage':'go';
+  return '<button class="'+(page===id?'active':'')+'" onclick="'+handler+'(\''+id+'\')"><b>'+ic+'</b>'+label+'</button>';
+ }).join('');
+ $('sideNav').innerHTML=side;$('mobileNav').innerHTML=mobile;
+}
 function go(p){if(employeeMode&&!employeePages.some(x=>x[0]===p)){toast('This function is available to management only.');return;}if(!employeeMode&&employeePages.some(x=>x[0]===p)){toast('Switch to an employee profile to access this page.');return;}page=p;render();}function head(title,desc,button=''){return `<div class="pagehead"><div><h1>${title}</h1><p>${desc}</p></div>${button}</div>`}function empty(title,desc,button=''){return `<div class="empty"><b>${title}</b>${desc}${button?`<div style="margin-top:14px">${button}</div>`:''}</div>`}function stat(label,note,value){return `<div class="stat"><small>${label}</small><strong>${value}</strong><small>${note}</small></div>`}function actionButtons(type,id){return `<div class="actions"><button class="btn small" onclick="editRecord('${type}','${id}')">Edit</button><button class="btn small danger" onclick="deleteRecord('${type}','${id}')">Delete</button></div>`}
 
 function generateEmployeeAccessCode(){

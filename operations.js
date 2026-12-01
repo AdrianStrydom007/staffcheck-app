@@ -45,16 +45,16 @@ function maintenanceOccurrences(from,to){
  current.maintenancePlans.filter(p=>p.status!=='Paused').forEach(p=>{
   if(!p.startDate)return;
   const start=fromKey(p.startDate),end=p.endDate?fromKey(p.endDate):to;
-  const freq=p.frequency||'Once-off';let cursor=new Date(start),guard=0;
+  const freq=p.frequency||'Once-off';let cursor=new Date(start),guard=0,occurrence=0;
   while(cursor<=to&&cursor<=end&&guard++<500){
    const key=dateKey(cursor);
    if(cursor>=from&&!completed.has(p.id+'|'+key))events.push({plan:p,date:key,day:new Date(cursor)});
    if(freq==='Once-off')break;
-   if(freq==='Weekly')cursor=addDays(cursor,7);
-   else if(freq==='Monthly')cursor=addMonths(cursor,1);
-   else if(freq==='Quarterly')cursor=addMonths(cursor,3);
-   else if(freq==='Every 6 months')cursor=addMonths(cursor,6);
-   else if(freq==='Annually')cursor=addMonths(cursor,12);
+   if(freq==='Weekly')cursor=addDays(start,++occurrence*7);
+   else if(freq==='Monthly')cursor=addMonths(start,++occurrence);
+   else if(freq==='Quarterly')cursor=addMonths(start,++occurrence*3);
+   else if(freq==='Every 6 months')cursor=addMonths(start,++occurrence*6);
+   else if(freq==='Annually')cursor=addMonths(start,++occurrence*12);
    else break;
   }
  });
@@ -123,25 +123,25 @@ function completeMaintenance(planId,scheduledDate){
 function maintenancePage(){
  if(!managerOnly())return '';
  const start=new Date(nowDate().getFullYear(),nowDate().getMonth(),1,12),end=dateRangeEnd(),events=maintenanceOccurrences(start,end);
- const today=dateKey(nowDate()),overdue=events.filter(e=>e.date<today),next30=events.filter(e=>e.date>=today&&e.date<=dateKey(addDays(nowDate(),30)));
+ const today=dateKey(nowDate()),oldestPlan=current.maintenancePlans.filter(p=>p.startDate&&p.status!=='Paused').map(p=>p.startDate).sort()[0],overdueEvents=maintenanceOccurrences(oldestPlan?fromKey(oldestPlan):nowDate(),nowDate()).filter(e=>e.date<today),next30=events.filter(e=>e.date>=today&&e.date<=dateKey(addDays(nowDate(),30)));
  const monthCards=[];
  for(let i=0;i<12;i++){
   const m=addMonths(start,i),key=m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0'),list=events.filter(e=>e.date.slice(0,7)===key);
   monthCards.push('<div class="ops-month"><div class="ops-month-head"><b>'+m.toLocaleDateString('en-ZA',{month:'long',year:'numeric'})+'</b><span class="pill">'+list.length+' planned</span></div>'+(list.length?list.map(e=>'<div class="ops-event"><b>'+esc(e.plan.title)+'</b><small>'+dateText(e.date)+' · '+esc(e.plan.maintenanceType||'Maintenance')+'</small><small>'+esc(current.assets.find(a=>a.id===e.plan.assetId)?.name||'General maintenance')+'</small></div>').join(''): '<div class="muted" style="font-size:12px;padding:10px 0">No planned work</div>')+'</div>');
  }
- const upcoming=events.filter(e=>e.date>=dateKey(addDays(nowDate(),-30))).slice(0,80);
+ const upcoming=[...overdueEvents,...events.filter(e=>e.date>=today)].sort((a,b)=>a.day-b.day).slice(0,80);
  const upcomingRows=upcoming.length?'<div class="tablewrap"><table><thead><tr><th>DUE DATE</th><th>ACTIVITY / ASSET</th><th>TYPE</th><th>RESPONSIBLE</th><th>EST. HOURS</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>'+upcoming.map(e=>{
   const p=e.plan,asset=current.assets.find(a=>a.id===p.assetId),emp=current.employees.find(x=>x.id===p.employeeId),isLate=e.date<today;
   return '<tr><td>'+dateText(e.date)+'</td><td><b>'+esc(p.title)+'</b><div class="muted">'+esc(asset?.name||'No asset linked')+'</div></td><td>'+esc(p.maintenanceType||'—')+'</td><td>'+esc(emp?.name||'Unassigned')+'</td><td>'+esc(p.estimatedHours||0)+' h</td><td><span class="pill '+(isLate?'red':'green')+'">'+(isLate?'Overdue':'Scheduled')+'</span></td><td><div class="asset-list-actions"><button class="btn small" onclick="maintenanceWorkOrder(&quot;'+p.id+'&quot;,&quot;'+e.date+'&quot;)">Create task</button><button class="btn small primary" onclick="completeMaintenance(&quot;'+p.id+'&quot;,&quot;'+e.date+'&quot;)">Complete</button></div></td></tr>';
  }).join('')+'</tbody></table></div>':tableEmpty('No maintenance due','Create a plan to populate the annual maintenance calendar.');
  const planRows=current.maintenancePlans.length?'<div class="tablewrap"><table><thead><tr><th>PLAN</th><th>ASSET</th><th>FREQUENCY</th><th>NEXT DUE</th><th>OWNER</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>'+current.maintenancePlans.map(p=>{
-  const next=maintenanceOccurrences(dateKey(addDays(nowDate(),-30)),end).find(e=>e.plan.id===p.id),asset=current.assets.find(a=>a.id===p.assetId),emp=current.employees.find(x=>x.id===p.employeeId);
+  const next=maintenanceOccurrences(addDays(nowDate(),-30),end).find(e=>e.plan.id===p.id),asset=current.assets.find(a=>a.id===p.assetId),emp=current.employees.find(x=>x.id===p.employeeId);
   return '<tr><td><b>'+esc(p.title)+'</b><div class="muted">'+esc(p.maintenanceType||'')+'</div></td><td>'+esc(asset?.name||'—')+'</td><td>'+esc(p.frequency||'Once-off')+'</td><td>'+dateText(next?.date||p.startDate)+'</td><td>'+esc(emp?.name||'Unassigned')+'</td><td><span class="pill '+(p.status==='Paused'?'red':'green')+'">'+esc(p.status||'Active')+'</span></td><td><div class="asset-list-actions"><button class="btn small" onclick="openMaintenancePlanForm(&quot;'+p.id+'&quot;)">Edit</button><button class="btn small" onclick="pauseMaintenancePlan(&quot;'+p.id+'&quot;)">'+(p.status==='Paused'?'Resume':'Pause')+'</button><button class="btn small danger" onclick="deleteMaintenancePlan(&quot;'+p.id+'&quot;)">Delete</button></div></td></tr>';
  }).join('')+'</tbody></table></div>':tableEmpty('No maintenance plans','Create recurring preventative maintenance and one-off annual shutdown work.','<button class="btn primary" onclick="openMaintenancePlanForm()">＋ Create first plan</button>');
  const history=[...current.maintenanceLogs].sort((a,b)=>String(b.completedDate).localeCompare(String(a.completedDate))).slice(0,30);
  const historyRows=history.length?'<div class="tablewrap"><table><thead><tr><th>COMPLETED</th><th>MAINTENANCE</th><th>RESULT</th><th>DOWNTIME</th><th>ACTUAL COST</th><th>FINDINGS</th></tr></thead><tbody>'+history.map(l=>{const p=current.maintenancePlans.find(x=>x.id===l.planId);return '<tr><td>'+dateText(l.completedDate)+'</td><td>'+esc(p?.title||'Deleted plan')+'</td><td>'+esc(l.result||'Completed')+'</td><td>'+esc(l.downtimeHours||0)+' h</td><td>'+money(l.actualCost)+'</td><td>'+esc(l.notes||'—')+'</td></tr>';}).join('')+'</tbody></table></div>':tableEmpty('No maintenance history','Completed services and inspections will be recorded here.');
  return '<div class="pagehead"><div><h1>Maintenance planning</h1><p>Plan the year ahead, schedule preventative maintenance and record completed work against your assets.</p></div><div class="asset-toolbar"><button class="btn dark" onclick="exportMaintenanceCSV()">Export CSV</button><button class="btn primary" onclick="openMaintenancePlanForm()">＋ Add maintenance plan</button></div></div>'+
- '<div class="stats">'+metric('Active plans',current.maintenancePlans.filter(p=>p.status!=='Paused').length,'Recurring and one-off plans')+metric('Scheduled next 12 months',futureEvents.length,'Planned maintenance occurrences')+metric('Overdue',overdue.length,'Uncompleted due occurrences')+metric('Due in next 30 days',next30.length,'Upcoming work')+'</div>'+
+ '<div class="stats">'+metric('Active plans',current.maintenancePlans.filter(p=>p.status!=='Paused').length,'Recurring and one-off plans')+metric('Scheduled next 12 months',futureEvents.length,'Planned maintenance occurrences')+metric('Overdue',overdueEvents.length,'Uncompleted due occurrences')+metric('Due in next 30 days',next30.length,'Upcoming work')+'</div>'+
  '<section class="card"><h3>12-month maintenance calendar</h3><p class="muted" style="margin-top:-7px">The calendar expands recurring plans into scheduled occurrences for the next 12 months.</p><div class="ops-months">'+monthCards.join('')+'</div></section>'+
  '<section class="card" style="margin-top:16px"><h3>Upcoming maintenance and work orders</h3>'+upcomingRows+'</section>'+
  '<section class="card" style="margin-top:16px"><h3>Maintenance plan register</h3>'+planRows+'</section>'+

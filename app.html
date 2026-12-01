@@ -111,26 +111,27 @@ async function openCloudWorkspace(user){
  let remoteData=cleanWorkspace(workspaceRow?.data||{});
  const recoveryKey=CLOUD_BACKUP_PREFIX+cloudBusinessId;
  let recoveredNewerCopy=false;
+ let recovery=null;
  try{
   const recoveryRaw=localStorage.getItem(recoveryKey);
-  if(recoveryRaw){
-   const recovery=JSON.parse(recoveryRaw);
-   const recoveryTime=Date.parse(recovery.recoveryCreatedAt||'');
-   const cloudTime=Date.parse(workspaceRow?.updated_at||'');
-   if(hasWorkspaceRecords(recovery)&&Number.isFinite(recoveryTime)&&(!Number.isFinite(cloudTime)||recoveryTime>cloudTime)){
-    if(confirm('A local StaffCheck recovery copy is newer than the cloud copy. Restore the newer local recovery copy to Supabase? Your existing cloud copy will be replaced, and the recovery file will remain in this browser.')){
-     remoteData=cleanWorkspace(recovery);
-     remoteData.business=business.name;
-     remoteData.name=String(user.user_metadata?.full_name||remoteData.name||'').trim();
-     remoteData.email=user.email;
-     const {error:restoreError}=await sb.from('workspace_data').upsert({business_id:cloudBusinessId,data:remoteData,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:'business_id'});
-     if(restoreError)throw restoreError;
-     recoveredNewerCopy=true;
-     showAuthNotice('Your newer local recovery copy has been restored to your cloud workspace.');
-    }
+  if(recoveryRaw)recovery=JSON.parse(recoveryRaw);
+ }catch(recoveryParseError){console.warn('Could not parse local recovery copy:',recoveryParseError);}
+ if(recovery){
+  const recoveryTime=Date.parse(recovery.recoveryCreatedAt||'');
+  const cloudTime=Date.parse(workspaceRow?.updated_at||'');
+  if(hasWorkspaceRecords(recovery)&&Number.isFinite(recoveryTime)&&(!Number.isFinite(cloudTime)||recoveryTime>cloudTime)){
+   if(confirm('A local StaffCheck recovery copy is newer than the cloud copy. Restore the newer local recovery copy to Supabase? Your existing cloud copy will be replaced, and the recovery file will remain in this browser.')){
+    remoteData=cleanWorkspace(recovery);
+    remoteData.business=business.name;
+    remoteData.name=String(user.user_metadata?.full_name||remoteData.name||'').trim();
+    remoteData.email=user.email;
+    const {error:restoreError}=await sb.from('workspace_data').upsert({business_id:cloudBusinessId,data:remoteData,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:'business_id'});
+    if(restoreError)throw restoreError;
+    recoveredNewerCopy=true;
+    showAuthNotice('Your newer local recovery copy has been restored to your cloud workspace.');
    }
   }
- }catch(recoveryError){console.warn('Could not inspect local recovery copy:',recoveryError);}
+ }
  const legacy=legacyWorkspaceFor(user.email);
  if(!recoveredNewerCopy&&!hasWorkspaceRecords(remoteData)&&legacy&&hasWorkspaceRecords(legacy)){
   const doImport=confirm('We found older StaffCheck records saved in this browser for '+user.email+'. Import those employees, tasks, projects, departments, checklists and attendance records into your new cloud workspace? Your old local copy will remain untouched. Your old password will NOT be imported.');
@@ -237,8 +238,29 @@ async function initCloud(){
  }catch(error){console.error(error);showAuthNotice('Could not restore your secure session: '+(error.message||'unknown error')+'. Please sign in again.');}
  if(accounts.length||storageProblem)showLogin();else showRegister();
 }
+async function flushCloudSave(){
+ if(!current||!cloudBusinessId||!cloudUser||!sb)return;
+ clearTimeout(cloudSaveTimer);
+ const version=++cloudSaveVersion;
+ const snapshot=cleanWorkspace(current);
+ setSaveState('Finishing cloud save…','pending');
+ cloudSaveChain=cloudSaveChain.then(async()=>{
+  const {error}=await sb.from('workspace_data').upsert({
+   business_id:cloudBusinessId,data:snapshot,updated_by:cloudUser.id,updated_at:new Date().toISOString()
+  },{onConflict:'business_id'});
+  if(error)throw error;
+  if(version===cloudSaveVersion)setSaveState('Saved to cloud','ok');
+ });
+ await cloudSaveChain;
+}
 async function logout(){
  if(!sb)return;
+ try{await flushCloudSave();}
+ catch(error){
+  console.error('Final cloud save failed before sign-out:',error);
+  const leave=confirm('StaffCheck could not confirm the latest cloud save. Your local recovery copy is still on this device. Sign out anyway? Choose Cancel to remain signed in and retry.');
+  if(!leave)return;
+ }
  const {error}=await sb.auth.signOut();
  if(error){toast('Sign-out failed: '+error.message);return;}
  current=null;cloudUser=null;cloudBusinessId=null;cloudReady=false;
